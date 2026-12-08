@@ -177,40 +177,72 @@
         <button class="back-hint" data-back>ESC · Volver</button>
       </header>
       <div class="screen-content contact-content">
-        <div class="paper" style="max-width:620px">
-          <p>Estoy abierto a <strong>oportunidades laborales</strong> y colaboraciones en desarrollo web.
-          Escríbeme y te respondo directo al correo, o encuéntrame en:</p>
-        </div>
-        <div class="contact-list">
-          <a class="contact-chip" href="mailto:maikolrubio08@gmail.com"><span>Email ✉</span></a>
-          <a class="contact-chip" href="https://github.com/Maikol-lang" target="_blank" rel="noopener"><span>GitHub ↗</span></a>
-          <a class="contact-chip" href="https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/" target="_blank" rel="noopener"><span>LinkedIn ↗</span></a>
-          <a class="contact-chip" href="assets/cv/cv.pdf" download="cv.pdf"><span>CV ⬇</span></a>
-        </div>
+        <div class="contact-grid">
+          <!-- Zona Editorial: Intro + Formulario -->
+          <div class="contact-editorial">
+            <p class="contact-intro">
+              Estoy abierto a <strong>oportunidades laborales</strong> y colaboraciones en desarrollo web.
+              Elige un motivo y cuéntame en qué puedo ayudarte.
+            </p>
 
-        <!-- Message form -->
-        <form id="contact-form" class="paper" style="max-width:620px" novalidate>
-          <div class="form-head">Enviar mensaje</div>
-          <label class="field">
-            <span>Nombre</span>
-            <input type="text" name="name" required maxlength="100" autocomplete="name">
-          </label>
-          <label class="field">
-            <span>Tu email</span>
-            <input type="email" name="email" required maxlength="150" autocomplete="email">
-          </label>
-          <label class="field">
-            <span>Mensaje</span>
-            <textarea name="message" required rows="5" maxlength="3000"></textarea>
-          </label>
-          <!-- honeypot -->
-          <input type="text" name="_honey" tabindex="-1" autocomplete="off"
-                 style="position:absolute;left:-5000px" aria-hidden="true">
-          <div class="form-foot">
-            <button type="submit" class="cv-btn form-send"><span>Enviar ➤</span></button>
-            <div id="form-status" role="status"></div>
+            <form id="contact-form" class="contact-form" novalidate>
+              <!-- Selector de motivo (chips) -->
+              <fieldset class="reason-field" aria-label="Motivo del contacto">
+                <legend class="field-label">Motivo</legend>
+                <div class="reason-chips" role="radiogroup" aria-label="Selecciona un motivo">
+                  <label class="reason-chip" data-reason="patrocinio">
+                    <input type="radio" name="reason" value="patrocinio" required>
+                    <span class="chip-label">Patrocinio / Aprendizaje</span>
+                  </label>
+                  <label class="reason-chip" data-reason="proyecto">
+                    <input type="radio" name="reason" value="proyecto">
+                    <span class="chip-label">Proyecto Web / Colaboración</span>
+                  </label>
+                  <label class="reason-chip" data-reason="custom">
+                    <input type="radio" name="reason" value="custom">
+                    <span class="chip-label">Idea a medida</span>
+                  </label>
+                  <label class="reason-chip" data-reason="feedback">
+                    <input type="radio" name="reason" value="feedback">
+                    <span class="chip-label">Feedback / Saludo</span>
+                  </label>
+                </div>
+                <input type="hidden" name="asunto" id="reason-value" value="">
+              </fieldset>
+
+              <label class="field">
+                <span>Nombre</span>
+                <input type="text" name="name" required maxlength="100" autocomplete="name" placeholder="Tu nombre">
+              </label>
+              <label class="field">
+                <span>Tu email</span>
+                <input type="email" name="email" required maxlength="150" autocomplete="email" placeholder="correo@ejemplo.com">
+              </label>
+              <label class="field">
+                <span>Mensaje</span>
+                <textarea name="message" required rows="5" maxlength="3000" placeholder="Cuéntame en qué consiste tu proyecto, idea o consulta..."></textarea>
+              </label>
+              <!-- honeypot -->
+              <input type="text" name="_honey" tabindex="-1" autocomplete="off"
+                     style="position:absolute;left:-5000px" aria-hidden="true">
+              <div class="form-foot">
+                <button type="submit" class="cv-btn form-send"><span>Enviar ➤</span></button>
+                <div id="form-status" role="status" aria-live="polite"></div>
+              </div>
+            </form>
           </div>
-        </form>
+
+          <!-- Zona Lateral: Info directa (mantenida en rail derecho, aquí solo referencia visual) -->
+          <aside class="contact-info" aria-hidden="true">
+            <p class="contact-info-title display">CONTACTO DIRECTO</p>
+            <ul class="contact-links">
+              <li><a href="mailto:maikolrubio08@gmail.com" target="_blank" rel="noopener">maikolrubio08@gmail.com</a></li>
+              <li><a href="https://github.com/Maikol-lang" target="_blank" rel="noopener">GitHub → Maikol-lang</a></li>
+              <li><a href="https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/" target="_blank" rel="noopener">LinkedIn → Maikol Bejarano</a></li>
+              <li><a href="assets/cv/cv.pdf" download="cv.pdf">Descargar CV (PDF)</a></li>
+            </ul>
+          </aside>
+        </div>
       </div>
     </section>
 

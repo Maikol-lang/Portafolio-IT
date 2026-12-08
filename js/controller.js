@@ -177,40 +177,72 @@ const Controller = {
 
   /* ---------- Contact Form ---------- */
   bindContactForm() {
-    View.els.contactForm.addEventListener("submit", async (e) => {
+    const form = View.els.contactForm;
+    if (!form) return;
+
+    // Reason chip selection handling
+    const reasonChips = form.querySelectorAll(".reason-chip");
+    const reasonValue = form.querySelector("#reason-value");
+    const messageField = form.querySelector("textarea[name='message']");
+
+    const placeholders = {
+      patrocinio: "Cuéntame sobre tu propuesta de patrocinio o qué quieres aprender...",
+      proyecto: "Describe tu proyecto web, alcance, tecnologías y timeline...",
+      custom: "Explícame tu idea a medida, objetivos y necesidades específicas...",
+      feedback: "Tu opinión, sugerencia o saludo es bienvenido..."
+    };
+
+    reasonChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        const reason = chip.dataset.reason;
+        const radio = chip.querySelector("input[type='radio']");
+        if (radio && !radio.checked) {
+          radio.checked = true;
+          if (reasonValue) reasonValue.value = reason;
+          if (messageField) messageField.placeholder = placeholders[reason] || "";
+          this.play(); // Play select sound
+        }
+      });
+    });
+
+    // Form submission
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const form = e.target;
       const formData = new FormData(form);
 
       // Honeypot check
       if (formData.get("_honey")) return; // Bot detected, silently ignore
 
       View.setFormSubmitting(true);
-      View.showFormStatus("Enviando mensaje...");
+      View.showFormStatus("ENVIANDO...");
 
       try {
-        // Using FormSubmit.co (configure your email in the form action)
-        const response = await fetch("https://formsubmit.co/ajax/maikolrubio08@gmail.com", {
+        // Formspree endpoint
+        const response = await fetch("https://formspree.io/f/mvkrgqyv", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
             name: formData.get("name"),
             email: formData.get("email"),
+            motivo: formData.get("asunto") || "Sin especificar",
             message: formData.get("message"),
-            _subject: "Nuevo mensaje desde Portafolio Maikol Bejarano",
-            _template: "table"
+            _subject: `Nuevo mensaje: ${formData.get("asunto") || "Contacto"}`,
+            _replyto: formData.get("email")
           })
         });
 
         if (response.ok) {
-          View.showFormStatus("¡Mensaje enviado correctamente!", false);
+          View.showFormStatus("¡MENSAJE ENVIADO CORRECTAMENTE!", false);
           form.reset();
+          if (reasonValue) reasonValue.value = "";
+          // Reset chips visual state
+          reasonChips.forEach(c => c.querySelector("input").checked = false);
         } else {
           throw new Error("Error en el envío");
         }
       } catch (err) {
         console.error("Form submit error:", err);
-        View.showFormStatus("Error al enviar. Intenta de nuevo o escribe directo a maikolrubio08@gmail.com", true);
+        View.showFormStatus("ERROR AL ENVIAR. INTENTA DE NUEVO O ESCRIBE A MAIKOLRUBIO08@GMAIL.COM", true);
       } finally {
         View.setFormSubmitting(false);
       }
