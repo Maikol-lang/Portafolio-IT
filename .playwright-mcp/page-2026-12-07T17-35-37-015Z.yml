@@ -1,0 +1,55 @@
+- generic [ref=f5e1]:
+  - button "Pausar música" [ref=f5e24] [cursor=pointer]: 🔊
+  - generic [ref=f5e3]:
+    - banner [ref=f5e4]:
+      - heading "Mbejarano.dev" [level=1] [ref=f5e5] [cursor=pointer]
+      - navigation "Secciones principales" [ref=f5e6]:
+        - menuitem "INICIO" [ref=f5e7] [cursor=pointer]
+        - menuitem "PROYECTOS" [active] [ref=f5e8] [cursor=pointer]
+        - menuitem "SOBRE MÍ" [ref=f5e9] [cursor=pointer]
+        - menuitem "CONTACTO" [ref=f5e10] [cursor=pointer]
+    - button "Siguiente sección" [ref=f5e11] [cursor=pointer]: →
+    - region "Proyectos" [ref=f5e25]:
+      - generic [ref=f5e26]:
+        - generic [ref=f5e27]: PROYECTOS
+        - button "ESC · Volver" [ref=f5e28] [cursor=pointer]
+      - generic [ref=f5e29]:
+        - region "Proyectos" [ref=f5e30]:
+          - generic [ref=f5e31]:
+            - button "Presentación" [ref=f5e32] [cursor=pointer]:
+              - img "Presentación" [ref=f5e33]
+            - button "Página Inventos Inútiles" [ref=f5e34] [cursor=pointer]:
+              - img "Página Inventos Inútiles" [ref=f5e35]
+            - button "Calculadora" [ref=f5e36] [cursor=pointer]:
+              - img "Calculadora" [ref=f5e37]
+            - button "Formulario" [ref=f5e38] [cursor=pointer]:
+              - img "Formulario" [ref=f5e39]
+            - button "Calculadora Avanzada" [ref=f5e40] [cursor=pointer]:
+              - img "Calculadora Avanzada" [ref=f5e41]
+            - button "EcoRuta" [ref=f5e42] [cursor=pointer]:
+              - img "EcoRuta" [ref=f5e43]
+          - tabpanel "EXP. 01" [ref=f5e44]:
+            - generic [ref=f5e45]:
+              - text: EXP. 01
+              - heading "Presentación" [level=2] [ref=f5e46]
+            - paragraph [ref=f5e47]: Página de presentación personal con diseño moderno y responsive. Estructura HTML semántica y estilos CSS avanzados.
+            - generic [ref=f5e54]:
+              - generic [ref=f5e55]:
+                - generic [ref=f5e57]: CSS
+                - generic [ref=f5e58]: 59.8%
+                - generic [ref=f5e59]: PRINCIPAL
+              - generic [ref=f5e60]:
+                - generic [ref=f5e62]: HTML
+                - generic [ref=f5e63]: 40.2%
+            - generic [ref=f5e64]:
+              - link "Ver Web" [ref=f5e65] [cursor=pointer]:
+                - /url: https://maikol-lang.github.io/presentacion/
+              - link "GitHub" [ref=f5e67] [cursor=pointer]:
+                - /url: https://github.com/Maikol-lang/presentacion
+        - tablist "Seleccionar proyecto" [ref=f5e71]:
+          - tab "01" [selected] [ref=f5e72] [cursor=pointer]
+          - tab "02" [ref=f5e73] [cursor=pointer]
+          - tab "03" [ref=f5e74] [cursor=pointer]
+          - tab "04" [ref=f5e75] [cursor=pointer]
+          - tab "05" [ref=f5e76] [cursor=pointer]
+          - tab "06" [ref=f5e77] [cursor=pointer]

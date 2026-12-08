@@ -1,0 +1,62 @@
+- generic [ref=f2e1]:
+  - button "Pausar música" [ref=f2e31] [cursor=pointer]: 🔊
+  - generic [ref=f2e3]:
+    - banner [ref=f2e4]:
+      - heading "Mbejarano.dev" [level=1] [ref=f2e5] [cursor=pointer]
+      - navigation "Secciones principales" [ref=f2e6]:
+        - menuitem "INICIO" [ref=f2e7] [cursor=pointer]
+        - menuitem "PROYECTOS" [active] [ref=f2e8] [cursor=pointer]
+        - menuitem "SOBRE MÍ" [ref=f2e9] [cursor=pointer]
+        - menuitem "CONTACTO" [ref=f2e10] [cursor=pointer]
+    - complementary "Redes sociales" [ref=f2e11]:
+      - link "GitHub" [ref=f2e12] [cursor=pointer]:
+        - /url: https://github.com/Maikol-lang
+      - link "LinkedIn" [ref=f2e14] [cursor=pointer]:
+        - /url: https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/
+      - link "Email" [ref=f2e16] [cursor=pointer]:
+        - /url: mailto:maikolrubio08@gmail.com
+    - button "Siguiente sección" [ref=f2e18] [cursor=pointer]: →
+    - region "Proyectos" [ref=f2e32]:
+      - generic [ref=f2e33]:
+        - generic [ref=f2e34]: PROYECTOS
+        - button "ESC · Volver" [ref=f2e35] [cursor=pointer]
+      - generic [ref=f2e36]:
+        - region "Proyectos" [ref=f2e37]:
+          - generic [ref=f2e38]:
+            - button "Presentación" [ref=f2e39] [cursor=pointer]:
+              - img "Presentación" [ref=f2e40]
+            - button "Página Inventos Inútiles" [ref=f2e41] [cursor=pointer]:
+              - img "Página Inventos Inútiles" [ref=f2e42]
+            - button "Calculadora" [ref=f2e43] [cursor=pointer]:
+              - img "Calculadora" [ref=f2e44]
+            - button "Formulario" [ref=f2e45] [cursor=pointer]:
+              - img "Formulario" [ref=f2e46]
+            - button "Calculadora Avanzada" [ref=f2e47] [cursor=pointer]:
+              - img "Calculadora Avanzada" [ref=f2e48]
+            - button "EcoRuta" [ref=f2e49] [cursor=pointer]:
+              - img "EcoRuta" [ref=f2e50]
+          - tabpanel "EXP. 01" [ref=f2e51]:
+            - generic [ref=f2e52]:
+              - text: EXP. 01
+              - heading "Presentación" [level=2] [ref=f2e53]
+            - paragraph [ref=f2e54]: Página de presentación personal con diseño moderno y responsive. Estructura HTML semántica y estilos CSS avanzados.
+            - generic [ref=f2e61]:
+              - generic [ref=f2e62]:
+                - generic [ref=f2e64]: CSS
+                - generic [ref=f2e65]: 59.8%
+                - generic [ref=f2e66]: PRINCIPAL
+              - generic [ref=f2e67]:
+                - generic [ref=f2e69]: HTML
+                - generic [ref=f2e70]: 40.2%
+            - generic [ref=f2e71]:
+              - link "Ver Web" [ref=f2e72] [cursor=pointer]:
+                - /url: https://maikol-lang.github.io/presentacion/
+              - link "GitHub" [ref=f2e74] [cursor=pointer]:
+                - /url: https://github.com/Maikol-lang/presentacion
+        - tablist "Seleccionar proyecto" [ref=f2e78]:
+          - tab "01" [selected] [ref=f2e79] [cursor=pointer]
+          - tab "02" [ref=f2e80] [cursor=pointer]
+          - tab "03" [ref=f2e81] [cursor=pointer]
+          - tab "04" [ref=f2e82] [cursor=pointer]
+          - tab "05" [ref=f2e83] [cursor=pointer]
+          - tab "06" [ref=f2e84] [cursor=pointer]

@@ -1,0 +1,13 @@
+[      78ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8081/assets/images/github.png:1
+[      81ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8081/assets/images/linkedin.webp:1
+[      89ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8081/assets/images/gmail.webp:1
+[     104ms] [LOG] Loaded repos from cache @ http://localhost:8081/js/model.js:306
+[     107ms] [ERROR] Failed to load data: TypeError: Cannot set properties of null (setting 'innerHTML')
+    at Object.renderSkills (http://localhost:8081/js/view.js:233:35)
+    at Object.renderSkills (http://localhost:8081/js/controller.js:142:10)
+    at Object.loadInitialData (http://localhost:8081/js/controller.js:35:12) @ http://localhost:8081/js/controller.js:40
+[     114ms] TypeError: Cannot set properties of null (setting 'innerHTML')
+    at Object.renderSkills (http://localhost:8081/js/view.js:233:35)
+    at Object.renderSkills (http://localhost:8081/js/controller.js:142:10)
+    at Object.loadInitialData (http://localhost:8081/js/controller.js:43:12)
+[    6185ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8081/favicon.ico:1

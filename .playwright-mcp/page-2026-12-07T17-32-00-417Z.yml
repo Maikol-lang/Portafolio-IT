@@ -1,0 +1,32 @@
+- generic [active] [ref=f3e1]:
+  - button "Reproducir música" [ref=f3e2] [cursor=pointer]: 🔇
+  - generic [ref=f3e3]:
+    - banner [ref=f3e4]:
+      - heading "Mbejarano.dev" [level=1] [ref=f3e5] [cursor=pointer]
+      - navigation "Secciones principales" [ref=f3e6]:
+        - menuitem "INICIO" [ref=f3e7] [cursor=pointer]
+        - menuitem "PROYECTOS" [ref=f3e8] [cursor=pointer]
+        - menuitem "SOBRE MÍ" [ref=f3e9] [cursor=pointer]
+        - menuitem "CONTACTO" [ref=f3e10] [cursor=pointer]
+    - complementary "Redes sociales" [ref=f3e11]:
+      - link "GitHub" [ref=f3e12] [cursor=pointer]:
+        - /url: https://github.com/Maikol-lang
+      - link "LinkedIn" [ref=f3e14] [cursor=pointer]:
+        - /url: https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/
+      - link "Email" [ref=f3e16] [cursor=pointer]:
+        - /url: mailto:maikolrubio08@gmail.com
+    - button "Siguiente sección" [ref=f3e18] [cursor=pointer]: →
+    - region "Inicio" [ref=f3e20]:
+      - generic [ref=f3e22]:
+        - generic [ref=f3e23]:
+          - paragraph [ref=f3e24]: 01 / ARCHIVO 027
+          - heading "MAIKOL BEJARANO" [level=1] [ref=f3e25]
+          - paragraph [ref=f3e26]: Estudiante de Tecnólogo en Análisis y Desarrollo de Software — SENA ADSO
+          - paragraph [ref=f3e27]: Desarrollador enfocado en código limpio, arquitectura escalable y buena experiencia de usuario.
+          - link "Explorar proyectos" [ref=f3e28] [cursor=pointer]:
+            - /url: "#"
+            - text: Explorar proyectos →
+        - paragraph [aria-hidden] [ref=f3e29]:
+          - text: Presiona
+          - generic [ref=f3e30]: →
+          - text: o usa las flechas para navegar

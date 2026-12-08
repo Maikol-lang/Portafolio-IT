@@ -1,0 +1,75 @@
+- generic [ref=f4e1]:
+  - button "Pausar música" [ref=f4e31] [cursor=pointer]: 🔊
+  - generic [ref=f4e3]:
+    - banner [ref=f4e4]:
+      - heading "Mbejarano.dev" [level=1] [ref=f4e5] [cursor=pointer]
+      - navigation "Secciones principales" [ref=f4e6]:
+        - menuitem "INICIO" [ref=f4e7] [cursor=pointer]
+        - menuitem "PROYECTOS" [ref=f4e8] [cursor=pointer]
+        - menuitem "SOBRE MÍ" [active] [ref=f4e9] [cursor=pointer]
+        - menuitem "CONTACTO" [ref=f4e10] [cursor=pointer]
+    - complementary "Redes sociales" [ref=f4e11]:
+      - link "GitHub" [ref=f4e12] [cursor=pointer]:
+        - /url: https://github.com/Maikol-lang
+      - link "LinkedIn" [ref=f4e14] [cursor=pointer]:
+        - /url: https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/
+      - link "Email" [ref=f4e16] [cursor=pointer]:
+        - /url: mailto:maikolrubio08@gmail.com
+    - button "Siguiente sección" [ref=f4e18] [cursor=pointer]: →
+    - region "Sobre mí" [ref=f4e117]:
+      - generic [ref=f4e118]:
+        - generic [ref=f4e119]: SOBRE MÍ
+        - button "ESC · Volver" [ref=f4e120] [cursor=pointer]
+      - generic [ref=f4e121]:
+        - generic [ref=f4e122]:
+          - figure "MAIKOL · GIRARDOT" [ref=f4e123]:
+            - img "Maikol Bejarano" [ref=f4e124]
+          - paragraph [ref=f4e126]:
+            - text: Soy un
+            - strong [ref=f4e127]: Desarrollador Web Full Stack
+            - text: apasionado por crear aplicaciones modernas, escalables y con buena experiencia de usuario.
+          - paragraph [ref=f4e128]:
+            - text: Cuento con
+            - strong [ref=f4e129]: experiencia en desarrollo frontend y backend
+            - text: ", construyendo interfaces reactivas con React y APIs robustas con Node.js. Me motiva la creación de código limpio, mantenible y la resolución estructurada de problemas."
+          - paragraph [ref=f4e130]:
+            - text: Mis
+            - strong [ref=f4e131]: lenguajes de programación
+            - text: principales son
+            - strong [ref=f4e132]: JavaScript, TypeScript, Python, HTML5, CSS3
+            - text: . En bases de datos trabajo con
+            - strong [ref=f4e133]: PostgreSQL, MySQL, MongoDB
+            - text: (diseño de esquemas, optimización de consultas y migraciones).
+          - paragraph [ref=f4e134]:
+            - text: Para
+            - strong [ref=f4e135]: frontend y UI/UX
+            - text: uso
+            - strong [ref=f4e136]: React, Vue, Tailwind CSS, Figma, prototipado de interfaces
+            - text: .
+          - paragraph [ref=f4e137]:
+            - text: En
+            - strong [ref=f4e138]: backend y DevOps
+            - text: manejo
+            - strong [ref=f4e139]: Node.js, Express, NestJS, Git, GitHub, Docker, CI/CD (GitHub Actions), Linux
+            - text: .
+          - paragraph [ref=f4e140]:
+            - text: Tengo experiencia en
+            - strong [ref=f4e141]: flujo de trabajo con IA
+            - text: ": integración de asistentes de código como"
+            - strong [ref=f4e142]: Claude Code, GitHub Copilot
+            - text: para refactorización, generación de pruebas y optimización del desarrollo.
+          - paragraph [ref=f4e143]:
+            - strong [ref=f4e144]: Formación continua autodidacta y bootcamps especializados
+            - text: — Enfocado en arquitectura de software, patrones de diseño y mejores prácticas de desarrollo moderno.
+          - paragraph [ref=f4e145]: Desarrollo de proyectos reales y ejercicios prácticos enfocados en lógica de programación, modelado de bases de datos relacionales/no relacionales y arquitectura web escalable. Implementación de control de versiones colaborativo con Git y GitHub. Metodologías ágiles, testing automatizado y despliegue continuo.
+          - paragraph [ref=f4e146]:
+            - strong [ref=f4e147]: "Competencias profesionales:"
+            - text: Resolución estructurada de problemas y pensamiento analítico. Autonomía y aprendizaje continuo. Arquitectura de software y patrones de diseño. Comunicación efectiva para la documentación técnica y trabajo en equipo.
+          - paragraph [ref=f4e148]:
+            - strong [ref=f4e149]: “El código se escribe para que lo lean humanos, y solo incidentalmente para que lo ejecuten máquinas.”
+            - text: — Harold Abelson
+        - generic [ref=f4e150]:
+          - link "Ver CV" [ref=f4e151] [cursor=pointer]:
+            - /url: assets/cv/cv.pdf
+          - link "Descargar CV" [ref=f4e152] [cursor=pointer]:
+            - /url: assets/cv/cv.pdf

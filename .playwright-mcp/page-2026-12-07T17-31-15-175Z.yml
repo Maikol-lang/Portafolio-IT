@@ -1,0 +1,65 @@
+- generic [ref=f2e1]:
+  - button "Pausar música" [ref=f2e31] [cursor=pointer]: 🔊
+  - generic [ref=f2e3]:
+    - banner [ref=f2e4]:
+      - heading "Mbejarano.dev" [level=1] [ref=f2e5] [cursor=pointer]
+      - navigation "Secciones principales" [ref=f2e6]:
+        - menuitem "INICIO" [ref=f2e7] [cursor=pointer]
+        - menuitem "PROYECTOS" [ref=f2e8] [cursor=pointer]
+        - menuitem "SOBRE MÍ" [ref=f2e9] [cursor=pointer]
+        - menuitem "CONTACTO" [ref=f2e10] [cursor=pointer]
+    - complementary "Redes sociales" [ref=f2e11]:
+      - link "GitHub" [ref=f2e12] [cursor=pointer]:
+        - /url: https://github.com/Maikol-lang
+      - link "LinkedIn" [ref=f2e14] [cursor=pointer]:
+        - /url: https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/
+      - link "Email" [ref=f2e16] [cursor=pointer]:
+        - /url: mailto:maikolrubio08@gmail.com
+    - button "Siguiente sección" [ref=f2e18] [cursor=pointer]: →
+    - region "Proyectos" [ref=f2e32]:
+      - generic [ref=f2e33]:
+        - generic [ref=f2e34]: PROYECTOS
+        - button "ESC · Volver" [ref=f2e35] [cursor=pointer]
+      - generic [ref=f2e36]:
+        - region "Proyectos" [ref=f2e37]:
+          - generic [ref=f2e38]:
+            - button "Presentación" [ref=f2e39] [cursor=pointer]:
+              - img "Presentación" [ref=f2e40]
+            - button "Página Inventos Inútiles" [ref=f2e41] [cursor=pointer]:
+              - img "Página Inventos Inútiles" [ref=f2e42]
+            - button "Calculadora" [ref=f2e43] [cursor=pointer]:
+              - img "Calculadora" [ref=f2e44]
+            - button "Formulario" [ref=f2e45] [cursor=pointer]:
+              - img "Formulario" [ref=f2e46]
+            - button "Calculadora Avanzada" [ref=f2e47] [cursor=pointer]:
+              - img "Calculadora Avanzada" [ref=f2e48]
+            - button "EcoRuta" [ref=f2e49] [cursor=pointer]:
+              - img "EcoRuta" [ref=f2e50]
+          - tabpanel "EXP. 02" [ref=f2e85]:
+            - generic [ref=f2e86]:
+              - text: EXP. 02
+              - heading "Página Inventos Inútiles" [level=2] [ref=f2e87]
+            - paragraph [ref=f2e88]: Sitio web creativo sobre inventos absurdos con diseño único y animaciones. HTML, CSS y JavaScript vanilla.
+            - generic [ref=f2e96]:
+              - generic [ref=f2e97]:
+                - generic [ref=f2e99]: CSS
+                - generic [ref=f2e100]: 44.8%
+                - generic [ref=f2e101]: PRINCIPAL
+              - generic [ref=f2e102]:
+                - generic [ref=f2e104]: JavaScript
+                - generic [ref=f2e105]: 35.8%
+              - generic [ref=f2e106]:
+                - generic [ref=f2e108]: HTML
+                - generic [ref=f2e109]: 19.4%
+            - generic [ref=f2e110]:
+              - link "Ver Web" [ref=f2e111] [cursor=pointer]:
+                - /url: https://maikol-lang.github.io/Pagina-inventos-inutiles/
+              - link "GitHub" [ref=f2e113] [cursor=pointer]:
+                - /url: https://github.com/Maikol-lang/Pagina-inventos-inutiles
+        - tablist "Seleccionar proyecto" [ref=f2e78]:
+          - tab "01" [ref=f2e79] [cursor=pointer]
+          - tab "02" [active] [selected] [ref=f2e80] [cursor=pointer]
+          - tab "03" [ref=f2e81] [cursor=pointer]
+          - tab "04" [ref=f2e82] [cursor=pointer]
+          - tab "05" [ref=f2e83] [cursor=pointer]
+          - tab "06" [ref=f2e84] [cursor=pointer]

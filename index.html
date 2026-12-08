@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portafolio Maikol Bejarano</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+
+<!-- Background art layers -->
+<div id="bg" aria-hidden="true">
+  <!-- Home background image -->
+  <img id="art-home" class="menu-art-hero"
+       src="assets/menus/home.jpg" alt="Home background"
+       onload="document.body.classList.add('has-art-home')" onerror="this.remove()">
+
+  <!-- Per-screen menu artwork (images) -->
+  <img class="menu-art" id="art-projects" src="assets/menus/skills.jpg" alt=""
+       onload="document.body.classList.add('has-art-projects')" onerror="this.remove()">
+  <img class="menu-art" id="art-about" src="assets/menus/personas.jpg" alt=""
+       onload="document.body.classList.add('has-art-about')" onerror="this.remove()">
+  <img class="menu-art" id="art-contact" src="assets/menus/contacto.jpg" alt=""
+       onload="document.body.classList.add('has-art-contact')" onerror="this.remove()">
+
+  <!-- Background texture layers -->
+  <div class="bg-layer" id="bg-halftone"></div>
+  <div class="bg-layer" id="bg-vignette"></div>
+</div>
+
+<!-- Screen transition wipe -->
+<div id="wipe" aria-hidden="true">
+  <div class="pane p1"></div>
+  <div class="pane p2"></div>
+  <div class="flash"></div>
+</div>
+
+<!-- Audio toggle (bottom-right) -->
+<button id="audio-toggle" aria-label="Activar audio" hidden>🔇</button>
+
+<!-- Background music -->
+<audio id="bg-music" src="assets/audio/tema%20fondo.mp3" loop preload="auto" hidden></audio>
+
+<div id="shell">
+  <!-- TOP BAR: Title (left) + Navigation (right) -->
+  <header id="top-bar" class="top-bar">
+    <h1 id="site-title" class="site-title">Mbejarano.dev</h1>
+    <nav id="top-nav" class="top-nav" aria-label="Secciones principales">
+      <button class="top-nav-item" data-target="home" role="menuitem">INICIO</button>
+      <button class="top-nav-item" data-target="projects" role="menuitem">PROYECTOS</button>
+      <button class="top-nav-item" data-target="about" role="menuitem">SOBRE MÍ</button>
+      <button class="top-nav-item" data-target="contact" role="menuitem">CONTACTO</button>
+    </nav>
+  </header>
+
+  <!-- RIGHT RAIL: Social icons (vertically centered) -->
+  <aside id="social-rail" class="social-rail" aria-label="Redes sociales">
+    <a class="social-link" href="https://github.com/Maikol-lang" target="_blank" rel="noopener" aria-label="GitHub">
+      <img src="assets/images/github.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline'">
+      <span class="fallback" style="display:none">GitHub</span>
+    </a>
+    <a class="social-link" href="https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/" target="_blank" rel="noopener" aria-label="LinkedIn">
+      <img src="assets/images/linkedin.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline'">
+      <span class="fallback" style="display:none">LinkedIn</span>
+    </a>
+    <a class="social-link" href="mailto:maikolrubio08@gmail.com" aria-label="Email">
+      <img src="assets/images/gmail.webp" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline'">
+      <span class="fallback" style="display:none">Email</span>
+    </a>
+  </aside>
+
+  <!-- BOTTOM RIGHT: Next section arrow -->
+  <button id="next-section" class="next-section" aria-label="Siguiente sección" title="Siguiente sección (→)">→</button>
+
+  <div id="stage">
+
+    <!-- HOME / INICIO -->
+    <section class="screen" id="screen-home" aria-label="Inicio">
+      <div class="screen-content home-content">
+        <div class="home-main">
+          <div class="home-editorial">
+            <p class="home-meta">01 / ARCHIVO 027</p>
+            <h1 class="home-title">MAIKOL BEJARANO</h1>
+            <p class="home-desc">Estudiante de Tecnólogo en Análisis y Desarrollo de Software — SENA ADSO</p>
+            <p class="home-desc">Desarrollador enfocado en código limpio, arquitectura escalable y buena experiencia de usuario.</p>
+            <a class="home-explore" href="#" data-target="projects" aria-label="Explorar proyectos">Explorar proyectos →</a>
+          </div>
+
+          <p class="home-hint" aria-hidden="true">Presiona <span class="key">→</span> o usa las flechas para navegar</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section class="screen sub" id="screen-projects" aria-label="Proyectos">
+      <header class="screen-header">
+        <span>PROYECTOS</span>
+        <button class="back-hint" data-back>ESC · Volver</button>
+      </header>
+      <div class="screen-content projects-content">
+        <!-- Stacked cards + detail view -->
+        <div class="projects-stack" id="projects-stack" role="region" aria-label="Proyectos">
+          <!-- Stack of project cards (back to front) -->
+          <div class="stack-container" id="stack-container">
+            <!-- 6 cards injected here via JS -->
+          </div>
+          <!-- Detail panel for selected project -->
+          <div class="project-detail" id="project-detail" role="tabpanel" aria-labelledby="detail-title">
+            <!-- Filled dynamically by JS -->
+          </div>
+        </div>
+        <!-- Compact selector 01-06 -->
+        <nav class="stack-selector" id="stack-selector" role="tablist" aria-label="Seleccionar proyecto">
+          <button role="tab" data-index="1" aria-selected="true" aria-controls="panel-01">01</button>
+          <button role="tab" data-index="2" aria-selected="false" aria-controls="panel-02">02</button>
+          <button role="tab" data-index="3" aria-selected="false" aria-controls="panel-03">03</button>
+          <button role="tab" data-index="4" aria-selected="false" aria-controls="panel-04">04</button>
+          <button role="tab" data-index="5" aria-selected="false" aria-controls="panel-05">05</button>
+          <button role="tab" data-index="6" aria-selected="false" aria-controls="panel-06">06</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- SOBRE MÍ -->
+    <section class="screen sub" id="screen-about" aria-label="Sobre mí">
+      <header class="screen-header">
+        <span>SOBRE MÍ</span>
+        <button class="back-hint" data-back>ESC · Volver</button>
+      </header>
+      <div class="screen-content about-content">
+        <div class="paper" id="about-paper">
+          <!-- Profile photo -->
+          <figure class="about-photo">
+            <img src="assets/images/me.svg" alt="Maikol Bejarano" onerror="this.style.display='none'">
+            <figcaption>MAIKOL · GIRARDOT</figcaption>
+          </figure>
+
+          <!-- INTRODUCTION -->
+          <p class="quote">
+            Soy un <strong class="about-highlight">Desarrollador Web</strong>
+            apasionado por crear aplicaciones modernas, escalables y con buena experiencia de usuario.
+          </p>
+
+          <br>
+
+          <!-- PERFIL PROFESIONAL -->
+          <p>
+            Cuento con <strong class="about-highlight">experiencia en desarrollo frontend y backend</strong>,
+            construyendo interfaces reactivas con React y APIs robustas con Node.js.
+            Me motiva la creación de código limpio, mantenible y la resolución estructurada de problemas.
+          </p>
+
+          <br>
+
+          <!-- HABILIDADES TÉCNICAS -->
+          <p>
+            Mis <strong class="about-highlight">lenguajes de programación</strong> principales son
+            <strong class="about-highlight">JavaScript, Python, HTML5, CSS3</strong>.
+            En bases de datos trabajo con <strong class="about-highlight">PostgreSQL, MySQL</strong>
+          </p>
+
+          <br>
+
+          <p>
+            Para <strong class="about-highlight">frontend y UI/UX</strong> uso
+            <strong class="about-highlight">React, Tailwind CSS, Figma, prototipado de interfaces</strong>.
+          </p>
+
+          <p>
+            Tengo experiencia en <strong class="about-highlight">flujo de trabajo con IA</strong>:
+            integración de asistentes de código como <strong class="about-highlight">Claude Code, GitHub Copilot</strong>
+            para generación de pruebas y optimización del desarrollo.
+          </p>
+
+          <br>
+
+          <!-- FORMACIÓN -->
+
+          <p>
+            Desarrollo de proyectos reales y ejercicios prácticos enfocados en lógica de programación,
+            modelado de bases de datos relacionales/no relacionales y arquitectura web escalable.
+            Implementación de control de versiones colaborativo con Git y GitHub.
+            Metodologías ágiles, testing automatizado y despliegue continuo.
+          </p>
+
+          <br>
+
+          <!-- QUOTE -->
+          <p class="about-quote">
+            <strong>“Me enseñaron que el camino del progreso no es rápido ni fácil.”</strong>
+            <br>— Marie Curie, Autobiographical Notes (1923)
+          </p>
+        </div>
+
+        <!-- CV BUTTONS -->
+        <div class="cv-buttons-row">
+          <a class="cv-btn cv-view" href="assets/cv/cv.pdf" target="_blank" rel="noopener">
+            <span>Ver CV</span>
+          </a>
+          <a class="cv-btn cv-download" href="assets/cv/cv.pdf" download="cv.pdf">
+            <span>Descargar CV</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="screen sub" id="screen-contact" aria-label="Contacto">
+      <header class="screen-header">
+        <span>CONTACTO</span>
+        <button class="back-hint" data-back>ESC · Volver</button>
+      </header>
+      <div class="screen-content contact-content">
+        <div class="paper" style="max-width:620px">
+          <p>Estoy abierto a <strong>oportunidades laborales</strong> y colaboraciones en desarrollo web.
+          Escríbeme y te respondo directo al correo, o encuéntrame en:</p>
+        </div>
+        <div class="contact-list">
+          <a class="contact-chip" href="mailto:maikolrubio08@gmail.com"><span>Email ✉</span></a>
+          <a class="contact-chip" href="https://github.com/Maikol-lang" target="_blank" rel="noopener"><span>GitHub ↗</span></a>
+          <a class="contact-chip" href="https://www.linkedin.com/in/maikol-andr%C3%A9s-bejarano-rubio-204169416/" target="_blank" rel="noopener"><span>LinkedIn ↗</span></a>
+          <a class="contact-chip" href="assets/cv/cv.pdf" download="cv.pdf"><span>CV ⬇</span></a>
+        </div>
+
+        <!-- Message form -->
+        <form id="contact-form" class="paper" style="max-width:620px" novalidate>
+          <div class="form-head">Enviar mensaje</div>
+          <label class="field">
+            <span>Nombre</span>
+            <input type="text" name="name" required maxlength="100" autocomplete="name">
+          </label>
+          <label class="field">
+            <span>Tu email</span>
+            <input type="email" name="email" required maxlength="150" autocomplete="email">
+          </label>
+          <label class="field">
+            <span>Mensaje</span>
+            <textarea name="message" required rows="5" maxlength="3000"></textarea>
+          </label>
+          <!-- honeypot -->
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off"
+                 style="position:absolute;left:-5000px" aria-hidden="true">
+          <div class="form-foot">
+            <button type="submit" class="cv-btn form-send"><span>Enviar ➤</span></button>
+            <div id="form-status" role="status"></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </div>
+
+</div>
+
+<!-- Project Detail Modal (kept for repo grid cards) -->
+<div id="detail-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-backdrop" tabindex="-1"></div>
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Cerrar">×</button>
+    <div class="modal-header">
+      <div class="modal-tag" id="modal-tag"></div>
+      <h2 id="modal-title" class="modal-name"></h2>
+      <div class="modal-meta" id="modal-meta"></div>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- MVC: model = data, view = DOM, controller = events -->
+<script src="js/model.js" defer></script>
+<script src="js/view.js" defer></script>
+<script src="js/controller.js" defer></script>
+</body>
+</html>
