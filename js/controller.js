@@ -255,17 +255,17 @@ const Controller = {
   },
 
   bindAudioUnlock() {
+    const music = document.getElementById("bg-music");
+    if (!music) return;
+
+    music.volume = 0.3;
+
     const tryPlayMusic = () => {
-      const music = document.getElementById("bg-music");
-      if (music) {
-        music.volume = 0.3;
-        const promise = music.play();
-        if (promise) {
-          promise.catch(() => {
-            // Autoplay blocked, wait for user interaction
-            this.waitForInteraction();
-          });
-        }
+      const promise = music.play();
+      if (promise) {
+        promise.catch(() => {
+          // Autoplay blocked, wait for user interaction
+        });
       }
     };
 
@@ -274,14 +274,20 @@ const Controller = {
       const toggle = document.getElementById("audio-toggle");
       if (toggle) toggle.hidden = false;
       // Try again after user interaction
-      const music = document.getElementById("bg-music");
-      if (music && music.paused) {
+      if (music.paused) {
         music.play().catch(() => {});
       }
     };
 
     // Try to play immediately on load
     tryPlayMusic();
+
+    // Also try when audio is ready (handles slow loading)
+    if (music.readyState >= 2) {
+      tryPlayMusic();
+    } else {
+      music.addEventListener("canplaythrough", tryPlayMusic, { once: true });
+    }
 
     // Fallback: wait for first user interaction
     addEventListener("pointerdown", unlock, { once: true, capture: true });
@@ -296,6 +302,11 @@ const Controller = {
     const button = document.getElementById("audio-toggle");
     const music = document.getElementById("bg-music");
     if (!button || !music) return;
+
+    // Handle audio loading errors
+    music.addEventListener("error", (e) => {
+      console.warn("Audio load error:", e);
+    });
 
     // Show button immediately
     button.hidden = false;
