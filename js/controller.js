@@ -31,8 +31,7 @@ const Controller = {
   async loadInitialData() {
     try {
       await Model.loadAllData();
-      // Initial renders
-      this.renderProjects();
+      // Initial renders - only skills; projects renders on navigation
       this.renderSkills();
     } catch (err) {
       if (err.message === "RATE_LIMITED") {
@@ -40,7 +39,6 @@ const Controller = {
       } else {
         console.error("Failed to load data:", err);
       }
-      this.renderProjects();
       this.renderSkills();
     }
   },
