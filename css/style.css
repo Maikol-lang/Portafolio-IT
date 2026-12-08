@@ -964,6 +964,7 @@ body {
   background: var(--base);
   border: 1px solid var(--border);
   overflow: hidden;
+  padding: 4px; /* breathing room between image and border */
 }
 
 .about-portrait img {
@@ -972,6 +973,7 @@ body {
   object-fit: cover;
   filter: contrast(1.15) grayscale(0.15);
   transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--border-dim); /* subtle inner edge */
 }
 
 .about-portrait:hover img {
@@ -1070,7 +1072,7 @@ body {
 /* Epígrafe Marie Curie */
 .about-epigraph {
   position: relative;
-  padding-left: clamp(16px, 2.5vw, 24px);
+  padding-left: clamp(18px, 3vw, 28px);
   border-left: 2px solid var(--red);
   margin-top: clamp(8px, 1.5vh, 16px);
   opacity: 0.85;
