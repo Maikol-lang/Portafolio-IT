@@ -125,6 +125,7 @@ const View = {
   },
 
   renderFocusedDetail(project) {
+    if (!project || !project.languages?.length) return;
     // Create or reuse focused detail panel
     if (!this.els.focusedDetail) {
       const folder = this.els.folder;
@@ -132,7 +133,7 @@ const View = {
       folder.insertAdjacentHTML("afterend", `<div id="focused-detail" class="focused-detail" role="region" tabindex="0" aria-label="Detalle de ${project.name}"></div>`);
       this.els.focusedDetail = document.getElementById("focused-detail");
     } else {
-      this.els.focusedDetail.setAttribute("aria-label", `Detalle de ${project.name}`);
+      this.els.focusedDetail?.setAttribute("aria-label", `Detalle de ${project.name}`);
     }
 
     const container = this.els.focusedDetail;
@@ -264,6 +265,7 @@ const View = {
 
   /* ---------- Detail Modal ---------- */
   openProjectModal(project) {
+    if (!this.els.modalTag || !this.els.modalTitle) return;
     this.els.modalTag.textContent = "PROYECTO";
     this.els.modalTitle.textContent = project.name;
     this.els.modalMeta.innerHTML = `
@@ -306,19 +308,22 @@ const View = {
 
   /* ---------- Form Status ---------- */
   showFormStatus(message, isError = false) {
+    if (!this.els.formStatus) return;
     this.els.formStatus.textContent = message;
     this.els.formStatus.style.color = isError ? "var(--red)" : "var(--ivory)";
   },
 
   clearFormStatus() {
+    if (!this.els.formStatus) return;
     this.els.formStatus.textContent = "";
   },
 
   setFormSubmitting(submitting) {
-    const btn = this.els.contactForm.querySelector(".form-send");
+    const btn = this.els.contactForm?.querySelector(".form-send");
     if (btn) {
       btn.disabled = submitting;
-      btn.querySelector("span").textContent = submitting ? "Enviando..." : "Enviar ➤";
+      const span = btn.querySelector("span");
+      if (span) span.textContent = submitting ? "Enviando..." : "Enviar ➤";
     }
   }
 };

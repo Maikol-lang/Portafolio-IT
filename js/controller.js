@@ -102,7 +102,8 @@ const Controller = {
         View.renderFannedProjects(projects);
         this.folderOpen = true;
         this.focusedProjectIndex = 1;
-        View.renderFocusedDetail(Model.getArchivoProjectByIndex(1));
+        const project = Model.getArchivoProjectByIndex(1);
+        if (project) View.renderFocusedDetail(project);
         // Delegate click handlers on folder cards
         this.bindFolderCardHandlers();
         // Focus first card for keyboard navigation
