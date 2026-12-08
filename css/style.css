@@ -1230,6 +1230,22 @@ body {
   }
 }
 
+/* Paper card (used in contact) */
+.paper {
+  background: var(--surface);
+  color: var(--ivory);
+  padding: clamp(24px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 10px 10px 0 rgba(0,0,0,.3);
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.7;
+  max-width: 620px;
+  width: 100%;
+}
+
+.paper strong { color: var(--red); }
+
 .contact-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding-bottom: 4vh; }
 .contact-link {
   color: var(--ivory-dim); text-decoration: none; font-size: 13px; font-weight: 600;
