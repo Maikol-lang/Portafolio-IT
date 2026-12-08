@@ -105,6 +105,11 @@ const Controller = {
         View.renderFocusedDetail(Model.getArchivoProjectByIndex(1));
         // Delegate click handlers on folder cards
         this.bindFolderCardHandlers();
+        // Focus first card for keyboard navigation
+        requestAnimationFrame(() => {
+          const firstCard = View.els.folderCards?.querySelector('.project-card[data-index="1"]');
+          if (firstCard) firstCard.focus();
+        });
       },
       () => { this.transitioning = false; }
     );
@@ -116,6 +121,9 @@ const Controller = {
     View.closeFolder();
     this.folderOpen = false;
     this.focusedProjectIndex = null;
+    // Focus back to PROYECTOS nav item
+    const projectsNav = View.els.topNavItems?.find(btn => btn.dataset.target === "projects");
+    if (projectsNav) projectsNav.focus();
     this.goTo("home");
   },
 
@@ -142,6 +150,11 @@ const Controller = {
     this.focusedProjectIndex = index;
     View.setFocusedProject(index);
     this.play();
+    // Focus the detail panel for keyboard users
+    requestAnimationFrame(() => {
+      const detail = View.els.focusedDetail;
+      if (detail) detail.focus({ preventScroll: true });
+    });
   },
 
   navigatePeek(dir) {

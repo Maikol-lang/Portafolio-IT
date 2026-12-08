@@ -129,8 +129,10 @@ const View = {
     if (!this.els.focusedDetail) {
       const folder = this.els.folder;
       if (!folder) return;
-      folder.insertAdjacentHTML("afterend", '<div id="focused-detail" class="focused-detail" role="region" aria-label="Detalle de proyecto"></div>');
+      folder.insertAdjacentHTML("afterend", `<div id="focused-detail" class="focused-detail" role="region" tabindex="0" aria-label="Detalle de ${project.name}"></div>`);
       this.els.focusedDetail = document.getElementById("focused-detail");
+    } else {
+      this.els.focusedDetail.setAttribute("aria-label", `Detalle de ${project.name}`);
     }
 
     const container = this.els.focusedDetail;
