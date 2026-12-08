@@ -1284,7 +1284,7 @@ body {
   line-height: 1.7;
   color: var(--ivory);
 }
-.contact-intro strong { color: var(--red); }
+.contact-intro strong { color: var(--red-bright); }
 
 .contact-form {
   display: flex;
@@ -1440,7 +1440,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: clamp(24px, 3vw, 32px);
+  padding: clamp(28px, 3.5vw, 36px);
   height: fit-content;
   position: sticky;
   top: 10vh;
