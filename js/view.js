@@ -12,6 +12,10 @@ const View = {
     stackContainer: document.getElementById("stack-container"),
     stackSelectorItems: [],
     projectDetail: document.getElementById("project-detail"),
+    folderMount: document.getElementById("folder-mount"),
+    folder: null,
+    folderCards: null,
+    focusedDetail: null,
     wipe: document.getElementById("wipe"),
     skillsBody: document.getElementById("skills-body"),
     aboutPaper: document.getElementById("about-paper"),
@@ -90,52 +94,49 @@ const View = {
     this.showScreen("home");
   },
 
-  /* ---------- Stack Projects ---------- */
-  renderStackProjects(projects) {
-    const container = this.els.stackContainer;
-    if (!container) return;
+  /* ---------- Folder Projects ---------- */
+  renderFolder(projects) {
+    const mount = this.els.folderMount;
+    if (!mount) return;
 
-    // Build cards - initial state: project 1 at front (0), project 6 at back (5)
-    const cardsHtml = projects.map((p, i) => {
-      const stackIndex = i; // Project 1 (i=0) gets 0 (front), Project 6 (i=5) gets 5 (back)
-      return `
-        <div class="stack-card" data-project-index="${p.index}" data-stack-index="${stackIndex}" role="button" tabindex="0" aria-label="${p.name}">
-          <img src="${p.preview || p.thumbnail}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">
+    mount.innerHTML = `
+      <div id="folder" class="folder" role="region" aria-label="Proyectos - ARCHIVO 027">
+        <div class="folder-front">
+          <span class="folder-label display">ARCHIVO 027</span>
         </div>
-      `;
-    }).join("");
+        <div class="folder-cards" id="folder-cards"></div>
+      </div>
+    `;
 
-    // Add front pocket overlay
-    const frontHtml = `<div class="stack-front" aria-hidden="true"></div>`;
+    this.els.folder = document.getElementById("folder");
+    this.els.folderCards = document.getElementById("folder-cards");
+    this.els.focusedDetail = null;
 
-    container.innerHTML = cardsHtml + frontHtml;
+    // Render fanned projects inside
+    this.renderFannedProjects(projects);
   },
 
-  setStackSelection(selectedIndex) {
-    // selectedIndex is 1-6
-    const container = this.els.stackContainer;
+  renderFannedProjects(projects) {
+    const container = this.els.folderCards;
     if (!container) return;
 
-    const cards = container.querySelectorAll(".stack-card");
-    cards.forEach(card => {
-      const projectIndex = parseInt(card.dataset.projectIndex);
-      // Circular stack index: selected at front (0), others distributed behind
-      // Formula: stackIndex = (projectIndex - selectedIndex + 6) % 6
-      // This gives: selected=0, next=1, next2=2, next3=3, next4=4, next5=5 (back)
-      const stackIndex = (projectIndex - selectedIndex + 6) % 6;
-
-      card.dataset.stackIndex = stackIndex;
-      card.style.zIndex = 10 - stackIndex; // Higher z-index for front cards
-    });
-
-    // Update selector buttons
-    this.els.stackSelectorItems.forEach(btn => {
-      btn.setAttribute("aria-selected", parseInt(btn.dataset.index) === selectedIndex);
-    });
+    container.innerHTML = projects.map((p, i) => `
+      <div class="project-card" data-index="${p.index}" role="button" tabindex="0" aria-label="${p.name}" style="--card-order: ${i + 1};">
+        <div class="card-image" style="background-image: url('${p.thumbnail}'); background-size: cover; background-position: center;"></div>
+      </div>
+    `).join("");
   },
 
-  renderDetail(project) {
-    const container = this.els.projectDetail;
+  renderFocusedDetail(project) {
+    // Create or reuse focused detail panel
+    if (!this.els.focusedDetail) {
+      const folder = this.els.folder;
+      if (!folder) return;
+      folder.insertAdjacentHTML("afterend", '<div id="focused-detail" class="focused-detail" role="region" aria-label="Detalle de proyecto"></div>');
+      this.els.focusedDetail = document.getElementById("focused-detail");
+    }
+
+    const container = this.els.focusedDetail;
     if (!container) return;
 
     // Find main language (highest percentage)
@@ -183,12 +184,12 @@ const View = {
     `;
 
     container.setAttribute("aria-busy", "true");
-    container.setAttribute("aria-labelledby", "detail-title");
+    container.setAttribute("aria-labelledby", "focused-detail-title");
 
     requestAnimationFrame(() => {
       container.innerHTML = `
         <div class="detail-header">
-          <span class="detail-code display" id="detail-title">EXP. ${project.code}</span>
+          <span class="detail-code display" id="focused-detail-title">EXP. ${project.code}</span>
           <h2 class="detail-title">${project.name}</h2>
         </div>
         <p class="detail-desc">${project.description}</p>
@@ -203,6 +204,27 @@ const View = {
       `;
       container.removeAttribute("aria-busy");
     });
+  },
+
+  setFocusedProject(index) {
+    const cards = this.els.folderCards?.querySelectorAll(".project-card");
+    if (cards) {
+      cards.forEach(c => c.setAttribute("aria-selected", parseInt(c.dataset.index) === index));
+    }
+    const project = Model.getArchivoProjectByIndex(index);
+    if (project) this.renderFocusedDetail(project);
+  },
+
+  closeFolder() {
+    if (this.els.folder) {
+      this.els.folder.remove();
+      this.els.folder = null;
+    }
+    if (this.els.focusedDetail) {
+      this.els.focusedDetail.remove();
+      this.els.focusedDetail = null;
+    }
+    this.els.folderCards = null;
   },
 
   /* ---------- Skills Screen ---------- */
