@@ -14,8 +14,8 @@
   --red-bright: #C81A23;
   --red-dim: #8B0E16;
   --ivory: #E9E0D0;
-  --ivory-dim: #B8AE9A;
-  --ivory-muted: #8A8070;
+  --ivory-dim: #C9BFA3;
+  --ivory-muted: #9E9482;
   --border: #2A2A2A;
   --border-bright: #3A3A3A;
   --focus: #B5121B;
@@ -1436,7 +1436,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: clamp(20px, 2.5vw, 28px);
+  padding: clamp(24px, 3vw, 32px);
   height: fit-content;
   position: sticky;
   top: 10vh;
@@ -1576,15 +1576,15 @@ body.has-art-home #slash { display: none; }
 body[data-screen="home"] #bg-halftone { opacity: 0 !important; }
 body[data-screen="home"] #bg-vignette { opacity: .35 !important; }
 body.has-art-projects[data-screen="projects"] #bg-halftone,
-body.has-art-about[data-screen="about"] #bg-halftone,
-body.has-art-contact[data-screen="contact"] #bg-halftone { opacity: .5; }
+body.has-art-about[data-screen="about"] #bg-halftone { opacity: .5; }
+body.has-art-contact[data-screen="contact"] #bg-halftone { opacity: .25; }
 body.has-art-about[data-screen="about"] #bg-vignette {
   background: linear-gradient(260deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.3) 42%, transparent 64%),
               radial-gradient(ellipse at 68% 40%, transparent 25%, rgba(0,0,0,.6) 100%);
 }
 body.has-art-contact[data-screen="contact"] #bg-vignette {
-  background: linear-gradient(260deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,.14) 38%, transparent 60%),
-              radial-gradient(ellipse at 68% 40%, transparent 30%, rgba(0,0,0,.55) 100%);
+  background: linear-gradient(260deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.08) 40%, transparent 65%),
+              radial-gradient(ellipse at 68% 40%, transparent 35%, rgba(0,0,0,.4) 100%);
 }
 body.has-art-projects[data-screen="projects"] #bg-vignette {
   background: linear-gradient(100deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.12) 36%, transparent 58%),
