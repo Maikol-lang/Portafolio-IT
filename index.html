@@ -107,78 +107,65 @@
         <button class="back-hint" data-back>ESC · Volver</button>
       </header>
       <div class="screen-content about-content">
-        <div class="paper" id="about-paper">
-          <!-- Profile photo -->
-          <figure class="about-photo">
-            <img src="assets/images/me.svg" alt="Maikol Bejarano" onerror="this.style.display='none'">
-            <figcaption>MAIKOL · GIRARDOT</figcaption>
-          </figure>
+        <div class="about-grid" id="about-grid">
+          <!-- Zona Visual -->
+          <div class="about-visual" aria-hidden="true">
+            <figure class="about-portrait">
+              <img src="assets/images/me.svg" alt="Maikol Bejarano" onerror="this.style.display='none'">
+              <figcaption class="portrait-caption">
+                <span class="caption-code display">ARCHIVO 027</span>
+                <span class="caption-location">GIRARDOT, CO</span>
+              </figcaption>
+              <div class="portrait-accent" aria-hidden="true"></div>
+            </figure>
+          </div>
 
-          <!-- INTRODUCTION -->
-          <p class="quote">
-            Soy un <strong class="about-highlight">Desarrollador Web</strong>
-            apasionado por crear aplicaciones modernas, escalables y con buena experiencia de usuario.
-          </p>
+          <!-- Zona Editorial -->
+          <div class="about-editorial">
+            <h1 class="about-name display">MAIKOL BEJARANO</h1>
+            <p class="about-title">Desarrollador Web Full Stack</p>
 
-          <br>
+            <div class="about-text">
+              <p>
+                Cuento con experiencia en desarrollo frontend y backend, construyendo interfaces
+                reactivas con <strong>React</strong> y APIs robustas con <strong>Node.js</strong>.
+                Me motiva la creación de código limpio, mantenible y la resolución estructurada
+                de problemas.
+              </p>
+              <p>
+                Mis lenguajes principales son <strong>JavaScript, TypeScript, Python, HTML5, CSS3</strong>.
+                En bases de datos trabajo con <strong>PostgreSQL, MySQL, MongoDB</strong>.
+              </p>
+              <p>
+                Para frontend y UI/UX uso <strong>React, Vue, Tailwind CSS, Figma</strong> y
+                prototipado de interfaces. Tengo experiencia en flujo de trabajo con IA:
+                integración de asistentes como <strong>Claude Code, GitHub Copilot</strong> para
+                generación de pruebas y optimización del desarrollo.
+              </p>
+              <p>
+                Desarrollo de proyectos reales enfocados en lógica de programación, modelado de
+                bases de datos relacionales/no relacionales y arquitectura web escalable.
+                Control de versiones colaborativo con Git y GitHub. Metodologías ágiles, testing
+                automatizado y despliegue continuo.
+              </p>
+            </div>
 
-          <!-- PERFIL PROFESIONAL -->
-          <p>
-            Cuento con <strong class="about-highlight">experiencia en desarrollo frontend y backend</strong>,
-            construyendo interfaces reactivas con React y APIs robustas con Node.js.
-            Me motiva la creación de código limpio, mantenible y la resolución estructurada de problemas.
-          </p>
+            <!-- Epígrafe Marie Curie -->
+            <blockquote class="about-epigraph" aria-label="Epígrafe">
+              <p>“Me enseñaron que el camino del progreso no es rápido ni fácil.”</p>
+              <footer>— Marie Curie, <cite>Autobiographical Notes</cite> (1923)</footer>
+            </blockquote>
 
-          <br>
-
-          <!-- HABILIDADES TÉCNICAS -->
-          <p>
-            Mis <strong class="about-highlight">lenguajes de programación</strong> principales son
-            <strong class="about-highlight">JavaScript, Python, HTML5, CSS3</strong>.
-            En bases de datos trabajo con <strong class="about-highlight">PostgreSQL, MySQL</strong>
-          </p>
-
-          <br>
-
-          <p>
-            Para <strong class="about-highlight">frontend y UI/UX</strong> uso
-            <strong class="about-highlight">React, Tailwind CSS, Figma, prototipado de interfaces</strong>.
-          </p>
-
-          <p>
-            Tengo experiencia en <strong class="about-highlight">flujo de trabajo con IA</strong>:
-            integración de asistentes de código como <strong class="about-highlight">Claude Code, GitHub Copilot</strong>
-            para generación de pruebas y optimización del desarrollo.
-          </p>
-
-          <br>
-
-          <!-- FORMACIÓN -->
-
-          <p>
-            Desarrollo de proyectos reales y ejercicios prácticos enfocados en lógica de programación,
-            modelado de bases de datos relacionales/no relacionales y arquitectura web escalable.
-            Implementación de control de versiones colaborativo con Git y GitHub.
-            Metodologías ágiles, testing automatizado y despliegue continuo.
-          </p>
-
-          <br>
-
-          <!-- QUOTE -->
-          <p class="about-quote">
-            <strong>“Me enseñaron que el camino del progreso no es rápido ni fácil.”</strong>
-            <br>— Marie Curie, Autobiographical Notes (1923)
-          </p>
-        </div>
-
-        <!-- CV BUTTONS -->
-        <div class="cv-buttons-row">
-          <a class="cv-btn cv-view" href="assets/cv/cv.pdf" target="_blank" rel="noopener">
-            <span>Ver CV</span>
-          </a>
-          <a class="cv-btn cv-download" href="assets/cv/cv.pdf" download="cv.pdf">
-            <span>Descargar CV</span>
-          </a>
+            <!-- CV Actions -->
+            <div class="cv-buttons-row">
+              <a class="cv-btn cv-view" href="assets/cv/cv.pdf" target="_blank" rel="noopener" role="button">
+                <span>Ver CV</span>
+              </a>
+              <a class="cv-btn cv-download" href="assets/cv/cv.pdf" download="cv.pdf" role="button">
+                <span>Descargar CV</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
