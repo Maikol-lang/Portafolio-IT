@@ -9,8 +9,6 @@ const View = {
   els: {
     screens: {},
     topNavItems: [],
-    stackContainer: document.getElementById("stack-container"),
-    stackSelectorItems: [],
     projectDetail: document.getElementById("project-detail"),
     folderMount: document.getElementById("folder-mount"),
     folder: null,
@@ -37,7 +35,6 @@ const View = {
     });
 
     this.els.topNavItems = [...document.querySelectorAll(".top-nav-item")];
-    this.els.stackSelectorItems = [...document.querySelectorAll(".stack-selector button")];
 
     document.body.classList.add("loaded");
 

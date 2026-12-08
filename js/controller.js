@@ -8,6 +8,8 @@ const Controller = {
   audioUnlocked: false,
   currentProjectIndex: 1,
   stackInitialized: false,
+  folderOpen: false,
+  focusedProjectIndex: null,
 
   init() {
     View.init();
@@ -16,7 +18,6 @@ const Controller = {
     this.bindKeyboard();
     this.bindAudioUnlock();
     this.bindAudioButton();
-    this.bindStackNavigation();
     this.bindModal();
     this.bindContactForm();
 
@@ -50,6 +51,14 @@ const Controller = {
     this.transitioning = true;
     this.play();
 
+    // Close folder if leaving projects screen
+    const wasProjects = Model.state.screen === "projects" && this.folderOpen;
+    if (wasProjects && screen !== "projects") {
+      View.closeFolder();
+      this.folderOpen = false;
+      this.focusedProjectIndex = null;
+    }
+
     View.wipe(
       () => {
         Model.state.screen = screen;
@@ -71,70 +80,76 @@ const Controller = {
     this.goTo(target);
   },
 
-  /* ---------- Projects Screen (Stacked Cards) ---------- */
+  /* ---------- Projects Screen (Folder) ---------- */
   renderProjects() {
+    // Entry point from navigation — opens the folder
+    this.openFolder();
+  },
+
+  openFolder() {
+    if (this.transitioning || this.folderOpen) return;
+    this.transitioning = true;
+    this.play();
+
     const projects = Model.getArchivoProjects();
-    View.renderStackProjects(projects);
-    this.stackInitialized = true;
-    this.updateStackView(this.currentProjectIndex);
+
+    View.wipe(
+      () => {
+        Model.state.screen = "projects";
+        View.showScreen("projects");
+        View.setNavSelection("projects");
+        View.renderFolder(projects);
+        View.renderFannedProjects(projects);
+        this.folderOpen = true;
+        this.focusedProjectIndex = 1;
+        View.renderFocusedDetail(Model.getArchivoProjectByIndex(1));
+        // Delegate click handlers on folder cards
+        this.bindFolderCardHandlers();
+      },
+      () => { this.transitioning = false; }
+    );
   },
 
-  bindStackNavigation() {
-    // Selector buttons (01-06)
-    View.els.stackSelectorItems.forEach(btn => {
-      btn.addEventListener("click", () => {
-        this.currentProjectIndex = parseInt(btn.dataset.index);
-        this.updateStackView(this.currentProjectIndex);
-        this.play();
-      });
-    });
-
-    // Stack cards - attach click handlers directly to each card
-    // We'll use a mutation observer to attach handlers when cards are added
-    this.attachStackCardHandlers();
-
-    // Also observe for future changes
-    if (View.els.stackContainer) {
-      new MutationObserver(() => this.attachStackCardHandlers()).observe(
-        View.els.stackContainer, { childList: true }
-      );
-    }
-
-    // Keyboard navigation is handled in bindKeyboard()
+  closeFolder() {
+    if (!this.folderOpen) return;
+    this.play();
+    View.closeFolder();
+    this.folderOpen = false;
+    this.focusedProjectIndex = null;
+    this.goTo("home");
   },
 
-  attachStackCardHandlers() {
-    if (!View.els.stackContainer) return;
-    View.els.stackContainer.querySelectorAll(".stack-card").forEach(card => {
-      // Remove existing handler to avoid duplicates
-      card.onclick = null;
-      card.onclick = (e) => {
-        const projectIndex = parseInt(card.dataset.projectIndex);
-        if (projectIndex !== this.currentProjectIndex) {
-          this.currentProjectIndex = projectIndex;
-          this.updateStackView(this.currentProjectIndex);
-          this.play();
+  bindFolderCardHandlers() {
+    const folder = View.els.folder;
+    if (!folder) return;
+
+    // Remove existing handler
+    folder.onclick = null;
+    folder.onclick = (e) => {
+      const card = e.target.closest(".project-card");
+      if (card) {
+        const index = parseInt(card.dataset.index);
+        if (!isNaN(index)) {
+          this.selectProject(index);
         }
-      };
-    });
+      }
+    };
   },
 
-  updateStackView(selectedIndex) {
-    View.setStackSelection(selectedIndex);
-    const project = Model.getArchivoProjectByIndex(selectedIndex);
-    if (project) {
-      View.renderDetail(project);
-    }
+  selectProject(index) {
+    if (index < 1 || index > 6) return;
+    if (this.focusedProjectIndex === index) return;
+    this.focusedProjectIndex = index;
+    View.setFocusedProject(index);
+    this.play();
   },
 
-  navigateStack(dir) {
+  navigatePeek(dir) {
     const max = 6;
-    let next = this.currentProjectIndex + dir;
+    let next = this.focusedProjectIndex + dir;
     if (next < 1) next = max;
     if (next > max) next = 1;
-    this.currentProjectIndex = next;
-    this.updateStackView(this.currentProjectIndex);
-    this.play();
+    this.selectProject(next);
   },
 
   /* ---------- Skills Screen ---------- */
@@ -328,6 +343,35 @@ const Controller = {
       const isTyping = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable);
       if (isTyping) return;
 
+      // Folder context (projects screen with folder open)
+      if (this.folderOpen) {
+        if (e.key === "ArrowUp") {
+          this.navigatePeek(-1);
+          e.preventDefault();
+        } else if (e.key === "ArrowDown") {
+          this.navigatePeek(1);
+          e.preventDefault();
+        } else if (e.key === "Enter" || e.key === " ") {
+          if (this.focusedProjectIndex) {
+            this.selectProject(this.focusedProjectIndex);
+          }
+          e.preventDefault();
+        } else if (e.key === "Escape") {
+          // If detail is focused (has focus), blur back to peeks; else close folder
+          const detail = View.els.focusedDetail;
+          if (detail && (document.activeElement === detail || detail.contains(document.activeElement))) {
+            // Focus back to the selected card
+            const cards = View.els.folderCards?.querySelectorAll(".project-card");
+            const selectedCard = cards ? Array.from(cards).find(c => parseInt(c.dataset.index) === this.focusedProjectIndex) : null;
+            if (selectedCard) selectedCard.focus();
+          } else {
+            this.closeFolder();
+          }
+          e.preventDefault();
+        }
+        return;
+      }
+
       if (Model.state.screen === "home") {
         if (e.key === "ArrowDown" || e.key === "ArrowRight") {
           this.selectNav(View.els.topNavItems.findIndex(btn => btn.classList.contains("active")) + 1);
@@ -338,19 +382,8 @@ const Controller = {
         } else if (e.key === "Enter") {
           this.goTo(View.els.topNavItems[View.els.topNavItems.findIndex(btn => btn.classList.contains("active"))].dataset.target);
         }
-      } else if (Model.state.screen === "projects") {
-        // Stack navigation with Left/Right arrows
-        if (e.key === "ArrowRight") {
-          this.navigateStack(1);
-          e.preventDefault();
-        } else if (e.key === "ArrowLeft") {
-          this.navigateStack(-1);
-          e.preventDefault();
-        } else if (e.key === "Escape") {
-          this.goTo("home");
-        }
       } else {
-        // Other sub-screens: Left/Right to switch tabs
+        // Other sub-screens (about, contact): Left/Right to switch tabs
         const tabs = ["projects", "about", "contact"];
         const currentIdx = tabs.indexOf(Model.state.screen);
         if (e.key === "ArrowRight") {
