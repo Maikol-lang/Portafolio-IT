@@ -269,13 +269,14 @@ const Model = {
 
   async loadAllData() {
     try {
-      // Load GitHub repos
+      // Load GitHub repos in background
       await this.loadGitHubRepos();
       this.state.projectsLoaded = true;
       return true;
     } catch (err) {
-      console.error("Failed to load data:", err);
-      return false;
+      console.debug("loadAllData: using static data only");
+      this.state.projectsLoaded = true;
+      return true; // Always succeed - static data is available
     }
   },
 
@@ -310,15 +311,13 @@ const Model = {
     try {
       const res = await fetch("https://api.github.com/users/Maikol-lang/repos?sort=updated&per_page=20");
 
-      // Handle rate limiting
-      if (res.status === 403 || res.status === 429) {
-        const resetTime = res.headers.get("X-RateLimit-Reset");
-        const waitTime = resetTime ? (resetTime * 1000 - Date.now()) : 3600000;
-        console.warn(`GitHub API rate limited. Reset in ${Math.ceil(waitTime/1000/60)} min. Using featured projects only.`);
-        throw new Error("RATE_LIMITED");
+      // Handle rate limiting or any error silently - fall back to static data
+      if (!res.ok) {
+        console.debug(`GitHub API unavailable (${res.status}), using static data`);
+        this.state.githubRepos = [];
+        this.state.featuredProjects = this.featuredProjectsData;
+        return;
       }
-
-      if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
       const repos = await res.json();
 
       // Filter out forks, profile README repo (Maikol-lang), and sort by updated
@@ -403,14 +402,7 @@ const Model = {
       });
 
     } catch (err) {
-      if (err.message === "RATE_LIMITED") {
-        // Rate limited - use featured projects only, show message
-        this.state.githubRepos = [];
-        this.state.featuredProjects = this.featuredProjectsData;
-        // We'll show a message in the UI via controller
-        throw err; // Re-throw so controller knows
-      }
-      console.error("Failed to load GitHub repos:", err);
+      console.debug("GitHub API error, using static data:", err.message);
       this.state.githubRepos = [];
       this.state.featuredProjects = this.featuredProjectsData;
     }

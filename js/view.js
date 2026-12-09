@@ -9,27 +9,41 @@ const View = {
   els: {
     screens: {},
     topNavItems: [],
-    projectDetail: document.getElementById("project-detail"),
-    folderMount: document.getElementById("folder-mount"),
-    folder: null,
-    folderCards: null,
-    focusedDetail: null,
-    wipe: document.getElementById("wipe"),
-    skillsBody: document.getElementById("skills-body"),
-    aboutPaper: document.getElementById("about-paper"),
-    detailModal: document.getElementById("detail-modal"),
-    modalTitle: document.getElementById("modal-title"),
-    modalTag: document.getElementById("modal-tag"),
-    modalMeta: document.getElementById("modal-meta"),
-    modalBody: document.getElementById("modal-body"),
-    modalClose: document.querySelector(".modal-close"),
-    contactForm: document.getElementById("contact-form"),
-    formStatus: document.getElementById("form-status"),
-    siteTitle: document.getElementById("site-title"),
-    nextSection: document.getElementById("next-section")
+    expedientesGrid: null,
+    projectDetailPanel: null,
+    wipe: null,
+    skillsBody: null,
+    aboutPaper: null,
+    detailModal: null,
+    modalTitle: null,
+    modalTag: null,
+    modalMeta: null,
+    modalBody: null,
+    modalClose: null,
+    contactForm: null,
+    formStatus: null,
+    siteTitle: null,
+    nextSection: null
   },
 
   init() {
+    // Cache DOM elements after DOM is ready
+    this.els.expedientesGrid = document.getElementById("expedientes-grid");
+    this.els.projectDetailPanel = document.getElementById("project-detail-panel");
+    this.els.wipe = document.getElementById("wipe");
+    this.els.skillsBody = document.getElementById("skills-body");
+    this.els.aboutPaper = document.getElementById("about-paper");
+    this.els.detailModal = document.getElementById("detail-modal");
+    this.els.modalTitle = document.getElementById("modal-title");
+    this.els.modalTag = document.getElementById("modal-tag");
+    this.els.modalMeta = document.getElementById("modal-meta");
+    this.els.modalBody = document.getElementById("modal-body");
+    this.els.modalClose = document.querySelector(".modal-close");
+    this.els.contactForm = document.getElementById("contact-form");
+    this.els.formStatus = document.getElementById("form-status");
+    this.els.siteTitle = document.getElementById("site-title");
+    this.els.nextSection = document.getElementById("next-section");
+
     document.querySelectorAll(".screen").forEach(s => {
       this.els.screens[s.id.replace("screen-", "")] = s;
     });
@@ -46,8 +60,10 @@ const View = {
   showScreen(name) {
     const s = this.els.screens;
     Object.values(s).forEach(sc => sc.classList.remove("active"));
-    s[name].classList.add("active");
-    s[name].scrollTop = 0;
+    if (s[name]) {
+      s[name].classList.add("active");
+      s[name].scrollTop = 0;
+    }
     document.body.dataset.screen = name;
   },
 
@@ -67,8 +83,10 @@ const View = {
   wipe(swap, done) {
     if (this.reducedMotion) { swap(); done(); return; }
     const w = this.els.wipe;
-    w.classList.remove("go"); void w.offsetWidth;
-    w.classList.add("go");
+    if (w) {
+      w.classList.remove("go"); void w.offsetWidth;
+      w.classList.add("go");
+    }
     setTimeout(swap, 340);
     setTimeout(done, 720);
   },
@@ -91,53 +109,57 @@ const View = {
     this.showScreen("home");
   },
 
-  /* ---------- Folder Projects ---------- */
-  renderFolder(projects) {
-    const mount = this.els.folderMount;
-    if (!mount) return;
+  /* ---------- Expedientes Grid ---------- */
+  renderExpedientes(projects) {
+    // Always query DOM directly to avoid stale cache issues
+    const grid = document.getElementById("expedientes-grid");
+    if (!grid) {
+      console.error("renderExpedientes: #expedientes-grid not found in DOM");
+      return;
+    }
+    if (!projects || !projects.length) {
+      console.error("renderExpedientes: no projects data", projects);
+      return;
+    }
 
-    mount.innerHTML = `
-      <div id="folder" class="folder" role="region" aria-label="Proyectos - ARCHIVO 027">
-        <div class="folder-front">
-          <span class="folder-label display">ARCHIVO 027</span>
+    // Ensure grid is visible
+    grid.style.display = "grid";
+    grid.style.visibility = "visible";
+    grid.style.opacity = "1";
+
+    grid.innerHTML = projects.map((p, i) => `
+      <article class="expediente" data-code="${p.code}" data-index="${p.index}" style="--card-order: ${i + 1};" tabindex="0" role="button" aria-label="${p.name}">
+        <div class="expediente-thumb" style="background-image: url('${p.thumbnail}');" aria-hidden="true"></div>
+        <div class="expediente-overlay" aria-hidden="true"></div>
+        <div class="expediente-content">
+          <h3 class="expediente-name">${p.name}</h3>
+          <div class="expediente-tech">
+            ${p.languages.map(lang => `<span style="color: ${Model.getLanguageColor(lang.name)}; border-color: ${Model.getLanguageColor(lang.name)}">${lang.name}</span>`).join('')}
+          </div>
         </div>
-        <div class="folder-cards" id="folder-cards"></div>
-      </div>
-    `;
-
-    this.els.folder = document.getElementById("folder");
-    this.els.folderCards = document.getElementById("folder-cards");
-    this.els.focusedDetail = null;
-
-    // Render fanned projects inside
-    this.renderFannedProjects(projects);
-  },
-
-  renderFannedProjects(projects) {
-    const container = this.els.folderCards;
-    if (!container) return;
-
-    container.innerHTML = projects.map((p, i) => `
-      <div class="project-card" data-index="${p.index}" role="button" tabindex="0" aria-label="${p.name}" style="--card-order: ${i + 1};">
-        <div class="card-image" style="background-image: url('${p.thumbnail}'); background-size: cover; background-position: center;"></div>
-      </div>
+        <div class="expediente-peek" role="region" aria-label="Vista previa de ${p.name}">
+          <p class="peek-desc">${p.description}</p>
+          <div class="peek-langs">
+            ${p.languages.map(lang => {
+              const langColor = Model.getLanguageColor(lang.name);
+              const textColor = langColor === '#f1e05a' ? '#1a1a1a' : '#ffffff';
+              return `
+              <div class="peek-lang-row">
+                <span class="peek-lang-color" style="background: ${langColor}"></span>
+                <span class="peek-lang-name" style="color: ${langColor}">${lang.name}</span>
+                <span class="peek-lang-percent" style="color: ${langColor}">${lang.percent}%</span>
+              </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </article>
     `).join("");
   },
 
-  renderFocusedDetail(project) {
-    if (!project || !project.languages?.length) return;
-    // Create or reuse focused detail panel
-    if (!this.els.focusedDetail) {
-      const folder = this.els.folder;
-      if (!folder) return;
-      folder.insertAdjacentHTML("afterend", `<div id="focused-detail" class="focused-detail" role="region" tabindex="0" aria-label="Detalle de ${project.name}"></div>`);
-      this.els.focusedDetail = document.getElementById("focused-detail");
-    } else {
-      this.els.focusedDetail?.setAttribute("aria-label", `Detalle de ${project.name}`);
-    }
-
-    const container = this.els.focusedDetail;
-    if (!container) return;
+  renderExpedienteDetail(project) {
+    const panel = this.els.projectDetailPanel;
+    if (!panel || !project) return;
 
     // Find main language (highest percentage)
     const mainLang = project.languages.reduce((max, lang) => lang.percent > max.percent ? lang : max);
@@ -183,52 +205,90 @@ const View = {
       </a>
     `;
 
-    container.setAttribute("aria-busy", "true");
-    container.setAttribute("aria-labelledby", "focused-detail-title");
+    panel.setAttribute("aria-busy", "true");
+    panel.setAttribute("aria-labelledby", "detail-title");
 
     requestAnimationFrame(() => {
-      container.innerHTML = `
+      panel.querySelector(".detail-content").innerHTML = `
         <div class="detail-header">
-          <span class="detail-code display" id="focused-detail-title">EXP. ${project.code}</span>
+          <span class="detail-code display" id="detail-title">EXP. ${project.code}</span>
+          <button class="detail-close" aria-label="Cerrar detalle">×</button>
+        </div>
+        <div class="detail-body">
           <h2 class="detail-title">${project.name}</h2>
-        </div>
-        <p class="detail-desc">${project.description}</p>
-        <div class="detail-langs">${langsHtml}</div>
-        <div class="detail-actions">
-          ${demoBtn}
-          ${githubBtn}
-        </div>
-        <div class="detail-meta">
-          <span class="detail-exp">EXP. ${project.code}</span>
+          <p class="detail-desc">${project.description}</p>
+          <div class="detail-langs">${langsHtml}</div>
+          <div class="detail-actions">
+            ${demoBtn}
+            ${githubBtn}
+          </div>
+          <div class="detail-meta">
+            <span class="detail-exp">EXP. ${project.code}</span>
+          </div>
         </div>
       `;
-      container.removeAttribute("aria-busy");
+      panel.removeAttribute("aria-busy");
+
+      // Bind close button
+      const closeBtn = panel.querySelector(".detail-close");
+      if (closeBtn) {
+        closeBtn.onclick = () => Controller.closeExpedienteDetail();
+      }
     });
   },
 
-  setFocusedProject(index) {
-    const cards = this.els.folderCards?.querySelectorAll(".project-card");
-    if (cards) {
-      cards.forEach(c => c.setAttribute("aria-selected", parseInt(c.dataset.index) === index));
+  showExpedienteDetail(project, triggerElement) {
+    const panel = this.els.projectDetailPanel || document.getElementById("project-detail-panel");
+    if (!panel) return;
+
+    // Ensure panel structure exists
+    if (!panel.querySelector(".detail-content")) {
+      panel.innerHTML = `
+        <div class="detail-backdrop" tabindex="-1"></div>
+        <div class="detail-content"></div>
+      `;
     }
-    const project = Model.getArchivoProjectByIndex(index);
-    if (project) this.renderFocusedDetail(project);
+
+    this.renderExpedienteDetail(project);
+    panel.hidden = false;
+    // Force reflow then add open class for animation
+    requestAnimationFrame(() => {
+      panel.classList.add("open");
+      // Trap focus in panel
+      const focusable = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (focusable.length) focusable[0].focus();
+    });
+
+    // Store trigger element for focus restoration
+    this.els.lastTriggerElement = triggerElement;
   },
 
-  closeFolder() {
-    if (this.els.folder) {
-      this.els.folder.remove();
-      this.els.folder = null;
-    }
-    if (this.els.focusedDetail) {
-      this.els.focusedDetail.remove();
-      this.els.focusedDetail = null;
-    }
-    this.els.folderCards = null;
+  hideExpedienteDetail() {
+    const panel = this.els.projectDetailPanel || document.getElementById("project-detail-panel");
+    if (!panel) return;
+
+    panel.classList.remove("open");
+
+    // Wait for transition then hide
+    const onTransitionEnd = () => {
+      panel.hidden = true;
+      panel.removeEventListener("transitionend", onTransitionEnd);
+      // Restore focus to trigger element
+      if (this.els.lastTriggerElement) {
+        this.els.lastTriggerElement.focus({ preventScroll: true });
+        this.els.lastTriggerElement = null;
+      }
+    };
+    panel.addEventListener("transitionend", onTransitionEnd);
+    // Fallback in case transitionend doesn't fire
+    setTimeout(onTransitionEnd, 400);
   },
 
   /* ---------- Skills Screen ---------- */
   renderSkills(skillBars) {
+    const skillsBody = this.els.skillsBody || document.getElementById("skills-body");
+    if (!skillsBody) return;
+
     const grouped = {};
     for (const skill of skillBars) {
       if (!grouped[skill.category]) grouped[skill.category] = [];
@@ -252,11 +312,11 @@ const View = {
         </div>
       `;
     }
-    this.els.skillsBody.innerHTML = html;
+    skillsBody.innerHTML = html;
 
     // Animate bars
     requestAnimationFrame(() => {
-      this.els.skillsBody.querySelectorAll(".fill").forEach(fill => {
+      skillsBody.querySelectorAll(".fill").forEach(fill => {
         const target = fill.style.getPropertyValue("--target");
         fill.style.width = target;
       });
@@ -265,10 +325,17 @@ const View = {
 
   /* ---------- Detail Modal ---------- */
   openProjectModal(project) {
-    if (!this.els.modalTag || !this.els.modalTitle) return;
-    this.els.modalTag.textContent = "PROYECTO";
-    this.els.modalTitle.textContent = project.name;
-    this.els.modalMeta.innerHTML = `
+    const modalTag = this.els.modalTag || document.getElementById("modal-tag");
+    const modalTitle = this.els.modalTitle || document.getElementById("modal-title");
+    const modalMeta = this.els.modalMeta || document.getElementById("modal-meta");
+    const modalBody = this.els.modalBody || document.getElementById("modal-body");
+    const detailModal = this.els.detailModal || document.getElementById("detail-modal");
+    const modalClose = this.els.modalClose || document.querySelector(".modal-close");
+    if (!modalTag || !modalTitle || !modalMeta || !modalBody || !detailModal) return;
+
+    modalTag.textContent = "PROYECTO";
+    modalTitle.textContent = project.name;
+    modalMeta.innerHTML = `
       <span><span class="meta-label">LENGUAJE</span><span class="meta-value">${project.language || 'Web'}</span></span>
       <span><span class="meta-label">ESTRELLAS</span><span class="meta-value">★ ${project.stars || 0}</span></span>
       <span><span class="meta-label">ACTUALIZADO</span><span class="meta-value">${project.updated ? new Date(project.updated).toLocaleDateString('es-ES') : '—'}</span></span>
@@ -280,7 +347,7 @@ const View = {
         </a>
       ` : '';
 
-    this.els.modalBody.innerHTML = `
+    modalBody.innerHTML = `
       <section class="modal-section">
         <h3 class="modal-section-title">Descripción</h3>
         <p>${project.description || "Sin descripción disponible."}</p>
@@ -296,30 +363,36 @@ const View = {
       </section>
     `;
 
-    this.els.detailModal.hidden = false;
+    detailModal.hidden = false;
     document.body.style.overflow = "hidden";
-    this.els.modalClose.focus();
+    if (modalClose) modalClose.focus();
   },
 
   closeModal() {
-    this.els.detailModal.hidden = true;
+    const detailModal = this.els.detailModal || document.getElementById("detail-modal");
+    if (!detailModal) return;
+    detailModal.hidden = true;
     document.body.style.overflow = "";
   },
 
   /* ---------- Form Status ---------- */
   showFormStatus(message, isError = false) {
-    if (!this.els.formStatus) return;
-    this.els.formStatus.textContent = message;
-    this.els.formStatus.style.color = isError ? "var(--red)" : "var(--ivory)";
+    const formStatus = this.els.formStatus || document.getElementById("form-status");
+    if (!formStatus) return;
+    formStatus.textContent = message;
+    formStatus.style.color = isError ? "var(--red)" : "var(--ivory)";
   },
 
   clearFormStatus() {
-    if (!this.els.formStatus) return;
-    this.els.formStatus.textContent = "";
+    const formStatus = this.els.formStatus || document.getElementById("form-status");
+    if (!formStatus) return;
+    formStatus.textContent = "";
   },
 
   setFormSubmitting(submitting) {
-    const btn = this.els.contactForm?.querySelector(".form-send");
+    const contactForm = this.els.contactForm || document.getElementById("contact-form");
+    if (!contactForm) return;
+    const btn = contactForm.querySelector(".form-send");
     if (btn) {
       btn.disabled = submitting;
       const span = btn.querySelector("span");

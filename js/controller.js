@@ -1,5 +1,5 @@
-/* =====================================================================
-   CONTROLLER — Listens to user, updates Model, tells View.
+﻿/* =====================================================================
+   CONTROLLER â€” Listens to user, updates Model, tells View.
    ===================================================================== */
 
 const Controller = {
@@ -8,18 +8,19 @@ const Controller = {
   audioUnlocked: false,
   currentProjectIndex: 1,
   stackInitialized: false,
-  folderOpen: false,
-  focusedProjectIndex: null,
+  expDetailOpen: false,
+  lastFocusedExpediente: null,
+  hoverSoundTimer: null,
 
   init() {
     View.init();
 
     this.bindNavigation();
     this.bindKeyboard();
-    this.bindAudioUnlock();
-    this.bindAudioButton();
     this.bindModal();
     this.bindContactForm();
+    this.bindAudioUnlock();
+    this.bindAudioButton();
 
     // Sync initial nav selection (Model defaults to home)
     View.setNavSelection(Model.state.screen);
@@ -29,18 +30,16 @@ const Controller = {
 
   /* ---------- Data Loading ---------- */
   async loadInitialData() {
-    try {
-      await Model.loadAllData();
-      // Initial renders - only skills; projects renders on navigation
-      this.renderSkills();
-    } catch (err) {
+    // Load GitHub data in background, don't block UI
+    Model.loadAllData().catch(err => {
       if (err.message === "RATE_LIMITED") {
         console.warn("GitHub API rate limited, using featured projects only");
       } else {
-        console.error("Failed to load data:", err);
+        console.warn("GitHub API unavailable, using local data:", err.message);
       }
-      this.renderSkills();
-    }
+    });
+    // Initial renders - only skills; projects renders on navigation from static data
+    this.renderSkills();
   },
 
   /* ---------- Navigation ---------- */
@@ -49,22 +48,24 @@ const Controller = {
     this.transitioning = true;
     this.play();
 
-    // Close folder if leaving projects screen
-    const wasProjects = Model.state.screen === "projects" && this.folderOpen;
+    // Close expediente detail if leaving projects screen
+    const wasProjects = Model.state.screen === "projects" && this.expDetailOpen;
     if (wasProjects && screen !== "projects") {
-      View.closeFolder();
-      this.folderOpen = false;
-      this.focusedProjectIndex = null;
+      this.closeExpedienteDetail();
     }
 
     View.wipe(
       () => {
-        Model.state.screen = screen;
-        View.showScreen(screen);
-        View.setNavSelection(screen);
-        // Load screen-specific data
-        if (screen === "projects") this.renderProjects();
-        if (screen === "skills") this.renderSkills();
+        try {
+          Model.state.screen = screen;
+          View.showScreen(screen);
+          View.setNavSelection(screen);
+          // Load screen-specific data
+          if (screen === "projects") this.renderProjects();
+          if (screen === "skills") this.renderSkills();
+        } catch (e) {
+          console.error("goTo swap error:", e);
+        }
       },
       () => { this.transitioning = false; }
     );
@@ -78,90 +79,93 @@ const Controller = {
     this.goTo(target);
   },
 
-  /* ---------- Projects Screen (Folder) ---------- */
+  /* ---------- Expedientes Screen ---------- */
   renderProjects() {
-    // Entry point from navigation — opens the folder
-    this.openFolder();
-  },
-
-  openFolder() {
-    if (this.transitioning || this.folderOpen) return;
-    this.transitioning = true;
-    this.play();
-
     const projects = Model.getArchivoProjects();
+    if (!projects || !projects.length) {
+      console.error("renderProjects: no projects data");
+      return;
+    }
 
-    View.wipe(
-      () => {
-        Model.state.screen = "projects";
-        View.showScreen("projects");
-        View.setNavSelection("projects");
-        View.renderFolder(projects);
-        View.renderFannedProjects(projects);
-        this.folderOpen = true;
-        this.focusedProjectIndex = 1;
-        const project = Model.getArchivoProjectByIndex(1);
-        if (project) View.renderFocusedDetail(project);
-        // Delegate click handlers on folder cards
-        this.bindFolderCardHandlers();
-        // Focus first card for keyboard navigation
-        requestAnimationFrame(() => {
-          const firstCard = View.els.folderCards?.querySelector('.project-card[data-index="1"]');
-          if (firstCard) firstCard.focus();
-        });
-      },
-      () => { this.transitioning = false; }
-    );
-  },
-
-  closeFolder() {
-    if (!this.folderOpen) return;
-    this.play();
-    View.closeFolder();
-    this.folderOpen = false;
-    this.focusedProjectIndex = null;
-    // Focus back to PROYECTOS nav item
-    const projectsNav = View.els.topNavItems?.find(btn => btn.dataset.target === "projects");
-    if (projectsNav) projectsNav.focus();
-    this.goTo("home");
-  },
-
-  bindFolderCardHandlers() {
-    const folder = View.els.folder;
-    if (!folder) return;
-
-    // Remove existing handler
-    folder.onclick = null;
-    folder.onclick = (e) => {
-      const card = e.target.closest(".project-card");
-      if (card) {
-        const index = parseInt(card.dataset.index);
-        if (!isNaN(index)) {
-          this.selectProject(index);
-        }
-      }
-    };
-  },
-
-  selectProject(index) {
-    if (index < 1 || index > 6) return;
-    if (this.focusedProjectIndex === index) return;
-    this.focusedProjectIndex = index;
-    View.setFocusedProject(index);
-    this.play();
-    // Focus the detail panel for keyboard users
+    View.renderExpedientes(projects);
+    this.bindExpedienteHandlers();
+    // Focus first expediente for keyboard navigation
     requestAnimationFrame(() => {
-      const detail = View.els.focusedDetail;
-      if (detail) detail.focus({ preventScroll: true });
+      const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
+      const firstCard = grid?.querySelector('.expediente[data-index="1"]');
+      if (firstCard) firstCard.focus();
     });
   },
 
-  navigatePeek(dir) {
+  bindExpedienteHandlers() {
+    const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
+    if (!grid) return;
+
+    // Click handler - delegation
+    grid.onclick = (e) => {
+      const expediente = e.target.closest(".expediente");
+      if (expediente) {
+        const index = parseInt(expediente.dataset.index);
+        if (!isNaN(index)) {
+          this.openExpedienteDetail(index, expediente);
+        }
+      }
+    };
+
+    // Hover/Focus sound - delegation with debounce
+    grid.onmouseenter = (e) => {
+      const expediente = e.target.closest(".expediente");
+      if (expediente) this.debouncedPlaySelect();
+    };
+
+    grid.onfocusin = (e) => {
+      const expediente = e.target.closest(".expediente");
+      if (expediente) this.debouncedPlaySelect();
+    };
+  },
+
+  debouncedPlaySelect() {
+    clearTimeout(this.hoverSoundTimer);
+    this.hoverSoundTimer = setTimeout(() => {
+      this.play();
+    }, 150);
+  },
+
+  openExpedienteDetail(index, triggerElement) {
+    if (index < 1 || index > 6) return;
+    if (this.expDetailOpen) return;
+
+    const project = Model.getArchivoProjectByIndex(index);
+    if (!project) return;
+
+    this.expDetailOpen = true;
+    this.lastFocusedExpediente = triggerElement;
+    this.play();
+    View.showExpedienteDetail(project, triggerElement);
+  },
+
+  closeExpedienteDetail() {
+    if (!this.expDetailOpen) return;
+    this.expDetailOpen = false;
+    View.hideExpedienteDetail();
+  },
+
+  navigateExpediente(dir) {
     const max = 6;
-    let next = this.focusedProjectIndex + dir;
+    let currentIndex = 1;
+    if (this.lastFocusedExpediente) {
+      currentIndex = parseInt(this.lastFocusedExpediente.dataset.index) || 1;
+    }
+    let next = currentIndex + dir;
     if (next < 1) next = max;
     if (next > max) next = 1;
-    this.selectProject(next);
+
+    const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
+    const nextCard = grid?.querySelector(`.expediente[data-index="${next}"]`);
+    if (nextCard) {
+      nextCard.focus({ preventScroll: true });
+      this.debouncedPlaySelect();
+    }
   },
 
   /* ---------- Skills Screen ---------- */
@@ -171,8 +175,13 @@ const Controller = {
 
   /* ---------- Modal ---------- */
   bindModal() {
-    View.els.modalClose.addEventListener("click", () => View.closeModal());
-    View.els.detailModal.querySelector(".modal-backdrop").addEventListener("click", () => View.closeModal());
+    const modalClose = View.els.modalClose || document.querySelector(".modal-close");
+    const detailModal = View.els.detailModal || document.getElementById("detail-modal");
+    if (modalClose) modalClose.addEventListener("click", () => View.closeModal());
+    if (detailModal) {
+      const backdrop = detailModal.querySelector(".modal-backdrop");
+      if (backdrop) backdrop.addEventListener("click", () => View.closeModal());
+    }
   },
 
   /* ---------- Contact Form ---------- */
@@ -186,10 +195,10 @@ const Controller = {
     const messageField = form.querySelector("textarea[name='message']");
 
     const placeholders = {
-      patrocinio: "Cuéntame sobre tu propuesta de patrocinio o qué quieres aprender...",
-      proyecto: "Describe tu proyecto web, alcance, tecnologías y timeline...",
-      custom: "Explícame tu idea a medida, objetivos y necesidades específicas...",
-      feedback: "Tu opinión, sugerencia o saludo es bienvenido..."
+      patrocinio: "CuÃ©ntame sobre tu propuesta de patrocinio o quÃ© quieres aprender...",
+      proyecto: "Describe tu proyecto web, alcance, tecnologÃ­as y timeline...",
+      custom: "ExplÃ­came tu idea a medida, objetivos y necesidades especÃ­ficas...",
+      feedback: "Tu opiniÃ³n, sugerencia o saludo es bienvenido..."
     };
 
     reasonChips.forEach(chip => {
@@ -232,13 +241,13 @@ const Controller = {
         });
 
         if (response.ok) {
-          View.showFormStatus("¡MENSAJE ENVIADO CORRECTAMENTE!", false);
+          View.showFormStatus("Â¡MENSAJE ENVIADO CORRECTAMENTE!", false);
           form.reset();
           if (reasonValue) reasonValue.value = "";
           // Reset chips visual state
           reasonChips.forEach(c => c.querySelector("input").checked = false);
         } else {
-          throw new Error("Error en el envío");
+          throw new Error("Error en el envÃ­o");
         }
       } catch (err) {
         console.error("Form submit error:", err);
@@ -250,10 +259,6 @@ const Controller = {
   },
 
   /* ---------- Audio ---------- */
-  play() {
-    if (this.audioUnlocked) View.playSelect();
-  },
-
   bindAudioUnlock() {
     const music = document.getElementById("bg-music");
     if (!music) return;
@@ -292,10 +297,6 @@ const Controller = {
     // Fallback: wait for first user interaction
     addEventListener("pointerdown", unlock, { once: true, capture: true });
     addEventListener("keydown", unlock, { once: true, capture: true });
-  },
-
-  waitForInteraction() {
-    // Already have listeners from bindAudioUnlock, nothing extra needed
   },
 
   bindAudioButton() {
@@ -339,32 +340,43 @@ const Controller = {
     });
   },
 
+  play() {
+    if (this.audioUnlocked) View.playSelect();
+  },
+
   /* ---------- Input Bindings ---------- */
   bindNavigation() {
     // Top nav items
-    View.els.topNavItems.forEach((item, i) => {
+    const topNavItems = View.els.topNavItems || document.querySelectorAll(".top-nav-item");
+    topNavItems.forEach((item) => {
       item.addEventListener("click", () => {
         this.play();
         this.goTo(item.dataset.target);
       });
     });
 
-    // Back buttons (ESC · Volver)
+    // Back buttons (ESC Â· Volver)
     document.querySelectorAll("[data-back]").forEach(b =>
       b.addEventListener("click", () => this.goTo("home"))
     );
 
     // Clicking the site title always takes you home
-    View.els.siteTitle.addEventListener("click", () => {
-      if (Model.state.screen !== "home") this.goTo("home");
-      else this.play();
-    });
+    const siteTitle = View.els.siteTitle || document.getElementById("site-title");
+    if (siteTitle) {
+      siteTitle.addEventListener("click", () => {
+        if (Model.state.screen !== "home") this.goTo("home");
+        else this.play();
+      });
+    }
 
     // Next section arrow
-    View.els.nextSection.addEventListener("click", () => {
-      this.play();
-      this.nextSection();
-    });
+    const nextSection = View.els.nextSection || document.getElementById("next-section");
+    if (nextSection) {
+      nextSection.addEventListener("click", () => {
+        this.play();
+        this.nextSection();
+      });
+    }
   },
 
   nextSection() {
@@ -388,7 +400,8 @@ const Controller = {
 
     addEventListener("keydown", e => {
       // Modal ESC
-      if (e.key === "Escape" && !View.els.detailModal.hidden) {
+      const detailModal = View.els.detailModal || document.getElementById("detail-modal");
+      if (e.key === "Escape" && detailModal && !detailModal.hidden) {
         View.closeModal();
         return;
       }
@@ -398,30 +411,57 @@ const Controller = {
       const isTyping = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable);
       if (isTyping) return;
 
-      // Folder context (projects screen with folder open)
-      if (this.folderOpen) {
-        if (e.key === "ArrowUp") {
-          this.navigatePeek(-1);
+      // Expediente detail open
+      if (this.expDetailOpen) {
+        if (e.key === "Escape") {
+          this.closeExpedienteDetail();
           e.preventDefault();
-        } else if (e.key === "ArrowDown") {
-          this.navigatePeek(1);
+        } else if (e.key === "Tab") {
+          // Focus trap within detail panel
+          const panel = View.els.projectDetailPanel;
+          if (panel) {
+            const focusable = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        return;
+      }
+
+      // Projects screen (expedientes grid) - keyboard navigation
+      if (Model.state.screen === "projects" && !this.expDetailOpen) {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          this.navigateExpediente(1);
+          e.preventDefault();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          this.navigateExpediente(-1);
+          e.preventDefault();
+        } else if (e.key === "Home") {
+          const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
+          const first = grid?.querySelector('.expediente[data-index="1"]');
+          if (first) first.focus({ preventScroll: true });
+          e.preventDefault();
+        } else if (e.key === "End") {
+          const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
+          const last = grid?.querySelector('.expediente[data-index="6"]');
+          if (last) last.focus({ preventScroll: true });
           e.preventDefault();
         } else if (e.key === "Enter" || e.key === " ") {
-          if (this.focusedProjectIndex) {
-            this.selectProject(this.focusedProjectIndex);
+          const focused = document.activeElement;
+          if (focused?.classList?.contains("expediente")) {
+            const index = parseInt(focused.dataset.index);
+            if (!isNaN(index)) this.openExpedienteDetail(index, focused);
+            e.preventDefault();
           }
-          e.preventDefault();
         } else if (e.key === "Escape") {
-          // If detail is focused (has focus), blur back to peeks; else close folder
-          const detail = View.els.focusedDetail;
-          if (detail && (document.activeElement === detail || detail.contains(document.activeElement))) {
-            // Focus back to the selected card
-            const cards = View.els.folderCards?.querySelectorAll(".project-card");
-            const selectedCard = cards ? Array.from(cards).find(c => parseInt(c.dataset.index) === this.focusedProjectIndex) : null;
-            if (selectedCard) selectedCard.focus();
-          } else {
-            this.closeFolder();
-          }
+          this.goTo("home");
           e.preventDefault();
         }
         return;
@@ -456,5 +496,5 @@ const Controller = {
     });
   }
 };
-
 Controller.init();
+
