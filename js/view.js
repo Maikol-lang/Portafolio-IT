@@ -11,6 +11,11 @@ const View = {
     topNavItems: [],
     expedientesGrid: null,
     projectDetailPanel: null,
+    folderContainer: null,
+    folderBody: null,
+    folderCountSelected: null,
+    sheetDetailPanel: null,
+    sheetDetailContent: null,
     wipe: null,
     skillsBody: null,
     aboutPaper: null,
@@ -30,6 +35,11 @@ const View = {
     // Cache DOM elements after DOM is ready
     this.els.expedientesGrid = document.getElementById("expedientes-grid");
     this.els.projectDetailPanel = document.getElementById("project-detail-panel");
+    this.els.folderContainer = document.getElementById("folder-container");
+    this.els.folderBody = document.getElementById("folder-body");
+    this.els.folderCountSelected = document.getElementById("folder-count-selected");
+    this.els.sheetDetailPanel = document.getElementById("sheet-detail-panel");
+    this.els.sheetDetailContent = document.getElementById("sheet-detail-content");
     this.els.wipe = document.getElementById("wipe");
     this.els.skillsBody = document.getElementById("skills-body");
     this.els.aboutPaper = document.getElementById("about-paper");
@@ -109,52 +119,124 @@ const View = {
     this.showScreen("home");
   },
 
-  /* ---------- Expedientes Grid ---------- */
-  renderExpedientes(projects) {
-    // Always query DOM directly to avoid stale cache issues
-    const grid = document.getElementById("expedientes-grid");
-    if (!grid) {
-      console.error("renderExpedientes: #expedientes-grid not found in DOM");
+  /* ---------- Folder with Sheets ---------- */
+  renderFolderSheets(projects) {
+    const folderBody = this.els.folderBody || document.getElementById("folder-body");
+    if (!folderBody) {
+      console.error("renderFolderSheets: #folder-body not found in DOM");
       return;
     }
     if (!projects || !projects.length) {
-      console.error("renderExpedientes: no projects data", projects);
+      console.error("renderFolderSheets: no projects data", projects);
       return;
     }
 
-    // Ensure grid is visible
-    grid.style.display = "grid";
-    grid.style.visibility = "visible";
-    grid.style.opacity = "1";
+    folderBody.innerHTML = projects.map((p, i) => {
+      return `
+        <article class="folder-sheet" data-code="${p.code}" data-index="${p.index}"
+                 style="--sheet-index: ${i + 1};"
+                 tabindex="0" role="button" aria-label="${p.name}">
+          <div class="folder-sheet-thumb" style="background-image: url('${p.thumbnail}');" aria-hidden="true"></div>
+          <div class="folder-sheet-overlay" aria-hidden="true"></div>
+          <div class="folder-sheet-content">
+            <h3 class="folder-sheet-name">${p.name}</h3>
+          </div>
+        </article>
+      `;
+    }).join("");
 
-    grid.innerHTML = projects.map((p, i) => `
-      <article class="expediente" data-code="${p.code}" data-index="${p.index}" style="--card-order: ${i + 1};" tabindex="0" role="button" aria-label="${p.name}">
-        <div class="expediente-thumb" style="background-image: url('${p.thumbnail}');" aria-hidden="true"></div>
-        <div class="expediente-overlay" aria-hidden="true"></div>
-        <div class="expediente-content">
-          <h3 class="expediente-name">${p.name}</h3>
-          <div class="expediente-tech">
-            ${p.languages.map(lang => `<span style="color: ${Model.getLanguageColor(lang.name)}; border-color: ${Model.getLanguageColor(lang.name)}">${lang.name}</span>`).join('')}
+    // Update folder tab count
+    if (this.els.folderCountSelected) {
+      this.els.folderCountSelected.textContent = "0";
+    }
+  },
+
+  calculateSheetPositions(count) {
+    // Kept for reference but no longer used - grid handles layout
+    return [];
+  },
+
+  renderSheetDetail(project) {
+    const content = this.els.sheetDetailContent || document.getElementById("sheet-detail-content");
+    if (!content || !project) return;
+
+    // Find main language (highest percentage)
+    const mainLang = project.languages.reduce((max, lang) => lang.percent > max.percent ? lang : max);
+
+    // Build segmented bar
+    const segmentsHtml = project.languages.map(lang => {
+      const langColor = Model.getLanguageColor(lang.name);
+      return `<div class="sheet-detail-lang-segment" style="width: ${lang.percent}%; background: ${langColor}; ${lang.percent > 0 ? 'min-width: 2px;' : 'display:none;'}"></div>`;
+    }).join("");
+
+    // Build legend rows
+    const legendHtml = project.languages.map(lang => {
+      const langColor = Model.getLanguageColor(lang.name);
+      const textColor = langColor === '#f1e05a' ? '#1a1a1a' : '#ffffff';
+      return `
+      <div class="sheet-detail-lang-row">
+        <span class="sheet-detail-lang-color" style="background: ${langColor}"></span>
+        <span class="sheet-detail-lang-name" style="color: ${langColor}">${lang.name}</span>
+        <span class="sheet-detail-lang-percent" style="color: ${langColor}">${lang.percent}%</span>
+        ${lang === mainLang ? `<span class="sheet-detail-lang-main" style="background: ${langColor}; color: ${textColor}">PRINCIPAL</span>` : ''}
+      </div>
+    `;
+    }).join("");
+
+    const demoBtn = project.demoUrl ? `
+      <a class="sheet-detail-btn primary" href="${project.demoUrl}" target="_blank" rel="noopener">
+        <span>Ver Web</span>
+      </a>
+    ` : '';
+
+    const githubBtn = `
+      <a class="sheet-detail-btn secondary" href="${project.url}" target="_blank" rel="noopener">
+        <span>GitHub</span>
+      </a>
+    `;
+
+    const fullDetailBtn = `
+      <button class="sheet-detail-btn primary" id="sheet-open-full-detail">
+        <span>Ver Detalle Completo</span>
+      </button>
+    `;
+
+    content.innerHTML = `
+      <div class="sheet-detail-header">
+        <span class="sheet-detail-code display">EXP. ${project.code}</span>
+        <button class="sheet-detail-close" aria-label="Cerrar lámina">×</button>
+      </div>
+      <div class="sheet-detail-body">
+        <h2 class="sheet-detail-title">${project.name}</h2>
+        <p class="sheet-detail-desc">${project.description}</p>
+        <div class="sheet-detail-langs">
+          <div class="sheet-detail-lang-bar">
+            <div class="sheet-detail-lang-fill">${segmentsHtml}</div>
           </div>
+          <div class="sheet-detail-lang-legend">${legendHtml}</div>
         </div>
-        <div class="expediente-peek" role="region" aria-label="Vista previa de ${p.name}">
-          <p class="peek-desc">${p.description}</p>
-          <div class="peek-langs">
-            ${p.languages.map(lang => {
-              const langColor = Model.getLanguageColor(lang.name);
-              const textColor = langColor === '#f1e05a' ? '#1a1a1a' : '#ffffff';
-              return `
-              <div class="peek-lang-row">
-                <span class="peek-lang-color" style="background: ${langColor}"></span>
-                <span class="peek-lang-name" style="color: ${langColor}">${lang.name}</span>
-                <span class="peek-lang-percent" style="color: ${langColor}">${lang.percent}%</span>
-              </div>
-              `;
-            }).join('')}
-          </div>
+        <div class="sheet-detail-actions">
+          ${demoBtn}
+          ${githubBtn}
+          ${fullDetailBtn}
         </div>
-      </article>
-    `).join("");
+      </div>
+    `;
+
+    // Bind close button
+    const closeBtn = content.querySelector(".sheet-detail-close");
+    if (closeBtn) {
+      closeBtn.onclick = () => Controller.closeSheetDetail();
+    }
+
+    // Bind full detail button
+    const fullDetailBtnEl = content.querySelector("#sheet-open-full-detail");
+    if (fullDetailBtnEl) {
+      fullDetailBtnEl.onclick = () => {
+        Controller.closeSheetDetail();
+        Controller.openExpedienteDetail(project.index, null);
+      };
+    }
   },
 
   renderExpedienteDetail(project) {
@@ -282,6 +364,109 @@ const View = {
     panel.addEventListener("transitionend", onTransitionEnd);
     // Fallback in case transitionend doesn't fire
     setTimeout(onTransitionEnd, 400);
+  },
+
+  /* ---------- Sheet Detail Panel (lateral) ---------- */
+  showSheetDetail(project, sheetElement) {
+    const panel = this.els.sheetDetailPanel || document.getElementById("sheet-detail-panel");
+    if (!panel) return;
+
+    // Mark sheet as extracted
+    if (sheetElement) {
+      sheetElement.classList.add("extracted");
+      // Position the extracted sheet next to folder (desktop) or hide it (mobile handled by CSS)
+      this.positionExtractedSheet(sheetElement);
+    }
+
+    // Update folder tab count
+    if (this.els.folderCountSelected) {
+      this.els.folderCountSelected.textContent = project.index;
+    }
+
+    this.renderSheetDetail(project);
+    panel.hidden = false;
+    // Force reflow then add open class for animation
+    requestAnimationFrame(() => {
+      panel.classList.add("open");
+      // Trap focus in panel
+      const focusable = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (focusable.length) focusable[0].focus();
+    });
+
+    // Store trigger element for focus restoration
+    this.els.lastTriggerElement = sheetElement;
+  },
+
+  hideSheetDetail() {
+    const panel = this.els.sheetDetailPanel || document.getElementById("sheet-detail-panel");
+    if (!panel) return;
+
+    // Remove extracted class from any sheet
+    const extractedSheet = document.querySelector(".folder-sheet.extracted");
+    if (extractedSheet) {
+      extractedSheet.classList.remove("extracted");
+      extractedSheet.style.transform = "";
+      extractedSheet.style.position = "";
+      extractedSheet.style.left = "";
+      extractedSheet.style.top = "";
+      extractedSheet.style.zIndex = "";
+    }
+
+    panel.classList.remove("open");
+
+    // Wait for transition then hide
+    const onTransitionEnd = () => {
+      panel.hidden = true;
+      panel.removeEventListener("transitionend", onTransitionEnd);
+      // Restore focus to trigger element
+      if (this.els.lastTriggerElement) {
+        this.els.lastTriggerElement.focus({ preventScroll: true });
+        this.els.lastTriggerElement = null;
+      }
+      // Reset folder tab count
+      if (this.els.folderCountSelected) {
+        this.els.folderCountSelected.textContent = "0";
+      }
+    };
+    panel.addEventListener("transitionend", onTransitionEnd);
+    // Fallback in case transitionend doesn't fire
+    setTimeout(onTransitionEnd, 400);
+  },
+
+  positionExtractedSheet(sheetElement) {
+    const folderContainer = this.els.folderContainer || document.getElementById("folder-container");
+    if (!folderContainer || !sheetElement) return;
+
+    const isMobile = window.innerWidth <= 700;
+    if (isMobile) {
+      // On mobile, sheet goes to panel, original stays hidden via CSS
+      sheetElement.style.visibility = "hidden";
+      return;
+    }
+
+    // Desktop: position sheet to the right of folder, viewport-aware
+    const folderRect = folderContainer.getBoundingClientRect();
+    const sheetRect = sheetElement.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const gap = 24;
+    const targetLeft = folderRect.right + gap;
+    const targetTop = folderRect.top + (folderRect.height - sheetRect.height) / 2;
+
+    // Prevent clipping: ensure sheet stays within viewport with 16px margin
+    const margin = 16;
+    const maxLeft = vw - sheetRect.width - margin;
+    const maxTop = vh - sheetRect.height - margin;
+
+    const finalLeft = Math.min(targetLeft, maxLeft);
+    const finalTop = Math.max(margin, Math.min(targetTop, maxTop));
+
+    sheetElement.style.position = "fixed";
+    sheetElement.style.left = `${finalLeft}px`;
+    sheetElement.style.top = `${finalTop}px`;
+    sheetElement.style.transform = "none";
+    sheetElement.style.zIndex = "50";
   },
 
   /* ---------- Skills Screen ---------- */

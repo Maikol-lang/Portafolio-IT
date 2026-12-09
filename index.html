@@ -93,8 +93,20 @@
         <button class="back-hint" data-back>ESC · Volver</button>
       </header>
       <div class="screen-content projects-content">
-        <div class="expedientes-grid" id="expedientes-grid" role="list" aria-label="Expedientes de proyectos"></div>
-        <div class="project-detail-panel" id="project-detail-panel" role="region" aria-label="Detalle del proyecto" hidden></div>
+        <div class="folder-container" id="folder-container" role="list" aria-label="Carpeta de proyectos">
+          <div class="folder-tab" aria-hidden="true">
+            <span class="folder-tab-label display">ARCHIVO 027</span>
+            <span class="folder-tab-count" aria-live="polite"><span id="folder-count-selected">0</span> / 6</span>
+          </div>
+          <div class="folder-body" id="folder-body">
+            <!-- Las 6 láminas se renderizan aquí dinámicamente -->
+          </div>
+        </div>
+        <div class="sheet-detail-panel" id="sheet-detail-panel" role="region" aria-label="Detalle de lámina seleccionada" hidden>
+          <div class="sheet-detail-backdrop" tabindex="-1" aria-hidden="true"></div>
+          <div class="sheet-detail-content" id="sheet-detail-content"></div>
+        </div>
+        <div class="project-detail-panel" id="project-detail-panel" role="region" aria-label="Detalle completo del proyecto" hidden></div>
       </div>
     </section>
 

@@ -9,6 +9,7 @@ const Controller = {
   currentProjectIndex: 1,
   stackInitialized: false,
   expDetailOpen: false,
+  sheetDetailOpen: false,
   lastFocusedExpediente: null,
   hoverSoundTimer: null,
 
@@ -48,10 +49,11 @@ const Controller = {
     this.transitioning = true;
     this.play();
 
-    // Close expediente detail if leaving projects screen
-    const wasProjects = Model.state.screen === "projects" && this.expDetailOpen;
+    // Close detail panels if leaving projects screen
+    const wasProjects = Model.state.screen === "projects";
     if (wasProjects && screen !== "projects") {
-      this.closeExpedienteDetail();
+      if (this.expDetailOpen) this.closeExpedienteDetail();
+      if (this.sheetDetailOpen) this.closeSheetDetail();
     }
 
     View.wipe(
@@ -79,7 +81,8 @@ const Controller = {
     this.goTo(target);
   },
 
-  /* ---------- Expedientes Screen ---------- */
+  /* ---------- Folder Sheets Screen ---------- */
+
   renderProjects() {
     const projects = Model.getArchivoProjects();
     if (!projects || !projects.length) {
@@ -87,40 +90,40 @@ const Controller = {
       return;
     }
 
-    View.renderExpedientes(projects);
-    this.bindExpedienteHandlers();
-    // Focus first expediente for keyboard navigation
+    View.renderFolderSheets(projects);
+    this.bindFolderSheetHandlers();
+    // Focus first sheet for keyboard navigation
     requestAnimationFrame(() => {
-      const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
-      const firstCard = grid?.querySelector('.expediente[data-index="1"]');
-      if (firstCard) firstCard.focus();
+      const folderBody = View.els.folderBody || document.getElementById("folder-body");
+      const firstSheet = folderBody?.querySelector('.folder-sheet[data-index="1"]');
+      if (firstSheet) firstSheet.focus();
     });
   },
 
-  bindExpedienteHandlers() {
-    const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
-    if (!grid) return;
+  bindFolderSheetHandlers() {
+    const folderBody = View.els.folderBody || document.getElementById("folder-body");
+    if (!folderBody) return;
 
     // Click handler - delegation
-    grid.onclick = (e) => {
-      const expediente = e.target.closest(".expediente");
-      if (expediente) {
-        const index = parseInt(expediente.dataset.index);
+    folderBody.onclick = (e) => {
+      const sheet = e.target.closest(".folder-sheet");
+      if (sheet) {
+        const index = parseInt(sheet.dataset.index);
         if (!isNaN(index)) {
-          this.openExpedienteDetail(index, expediente);
+          this.openSheetDetail(index, sheet);
         }
       }
     };
 
     // Hover/Focus sound - delegation with debounce
-    grid.onmouseenter = (e) => {
-      const expediente = e.target.closest(".expediente");
-      if (expediente) this.debouncedPlaySelect();
+    folderBody.onmouseenter = (e) => {
+      const sheet = e.target.closest(".folder-sheet");
+      if (sheet) this.debouncedPlaySelect();
     };
 
-    grid.onfocusin = (e) => {
-      const expediente = e.target.closest(".expediente");
-      if (expediente) this.debouncedPlaySelect();
+    folderBody.onfocusin = (e) => {
+      const sheet = e.target.closest(".folder-sheet");
+      if (sheet) this.debouncedPlaySelect();
     };
   },
 
@@ -129,6 +132,25 @@ const Controller = {
     this.hoverSoundTimer = setTimeout(() => {
       this.play();
     }, 150);
+  },
+
+  openSheetDetail(index, triggerElement) {
+    if (index < 1 || index > 6) return;
+    if (this.sheetDetailOpen) return;
+
+    const project = Model.getArchivoProjectByIndex(index);
+    if (!project) return;
+
+    this.sheetDetailOpen = true;
+    this.lastFocusedExpediente = triggerElement;
+    this.play();
+    View.showSheetDetail(project, triggerElement);
+  },
+
+  closeSheetDetail() {
+    if (!this.sheetDetailOpen) return;
+    this.sheetDetailOpen = false;
+    View.hideSheetDetail();
   },
 
   openExpedienteDetail(index, triggerElement) {
@@ -160,10 +182,10 @@ const Controller = {
     if (next < 1) next = max;
     if (next > max) next = 1;
 
-    const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
-    const nextCard = grid?.querySelector(`.expediente[data-index="${next}"]`);
-    if (nextCard) {
-      nextCard.focus({ preventScroll: true });
+    const folderBody = View.els.folderBody || document.getElementById("folder-body");
+    const nextSheet = folderBody?.querySelector(`.folder-sheet[data-index="${next}"]`);
+    if (nextSheet) {
+      nextSheet.focus({ preventScroll: true });
       this.debouncedPlaySelect();
     }
   },
@@ -411,7 +433,7 @@ const Controller = {
       const isTyping = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable);
       if (isTyping) return;
 
-      // Expediente detail open
+      // Full project detail panel open (from sheet detail or direct)
       if (this.expDetailOpen) {
         if (e.key === "Escape") {
           this.closeExpedienteDetail();
@@ -435,8 +457,32 @@ const Controller = {
         return;
       }
 
-      // Projects screen (expedientes grid) - keyboard navigation
-      if (Model.state.screen === "projects" && !this.expDetailOpen) {
+      // Sheet detail panel open (lateral panel)
+      if (this.sheetDetailOpen) {
+        if (e.key === "Escape") {
+          this.closeSheetDetail();
+          e.preventDefault();
+        } else if (e.key === "Tab") {
+          // Focus trap within sheet detail panel
+          const panel = View.els.sheetDetailPanel;
+          if (panel) {
+            const focusable = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        return;
+      }
+
+      // Projects screen (folder sheets) - keyboard navigation
+      if (Model.state.screen === "projects" && !this.expDetailOpen && !this.sheetDetailOpen) {
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           this.navigateExpediente(1);
           e.preventDefault();
@@ -444,20 +490,20 @@ const Controller = {
           this.navigateExpediente(-1);
           e.preventDefault();
         } else if (e.key === "Home") {
-          const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
-          const first = grid?.querySelector('.expediente[data-index="1"]');
+          const folderBody = View.els.folderBody || document.getElementById("folder-body");
+          const first = folderBody?.querySelector('.folder-sheet[data-index="1"]');
           if (first) first.focus({ preventScroll: true });
           e.preventDefault();
         } else if (e.key === "End") {
-          const grid = View.els.expedientesGrid || document.getElementById("expedientes-grid");
-          const last = grid?.querySelector('.expediente[data-index="6"]');
+          const folderBody = View.els.folderBody || document.getElementById("folder-body");
+          const last = folderBody?.querySelector('.folder-sheet[data-index="6"]');
           if (last) last.focus({ preventScroll: true });
           e.preventDefault();
         } else if (e.key === "Enter" || e.key === " ") {
           const focused = document.activeElement;
-          if (focused?.classList?.contains("expediente")) {
+          if (focused?.classList?.contains("folder-sheet")) {
             const index = parseInt(focused.dataset.index);
-            if (!isNaN(index)) this.openExpedienteDetail(index, focused);
+            if (!isNaN(index)) this.openSheetDetail(index, focused);
             e.preventDefault();
           }
         } else if (e.key === "Escape") {
