@@ -108,6 +108,23 @@ body {
 }
 .next-section:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+/* ============ TOP RIGHT: Prev/Next section arrows ============ */
+.nav-arrow {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--ivory-dim); font-size: 20px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background .15s, border-color .15s, color .15s, transform .12s;
+}
+.nav-arrow:hover {
+  background: var(--red); border-color: var(--red); color: var(--ivory);
+  transform: scale(1.05);
+}
+.nav-arrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nav-arrow.prev-section {
+  margin-left: 16px;
+}
+
 /* ============ SCREENS ============ */
 .screen {
   position: absolute; inset: 0; padding: 2vh 4vw;
@@ -170,13 +187,39 @@ body {
 .home-explore:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 
 .home-hint {
-  margin-top: 6vh; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
-  color: var(--ivory-dim); opacity: .7;
+  margin-top: 6vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+  opacity: .7;
+}
+.home-hint p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .home-hint .key {
-  display: inline-block; background: var(--elevated); color: var(--ivory);
-  padding: 2px 8px; margin: 0 4px; font-weight: 700; border-radius: 4px;
+  display: inline-block;
+  background: var(--elevated);
+  color: var(--ivory);
+  padding: 2px 8px;
+  margin: 0 2px;
+  font-weight: 700;
+  border-radius: 4px;
   border: 1px solid var(--border);
+  font-family: 'Special Elite', 'Courier New', Courier, monospace;
+  font-size: 0.85em;
+}
+.home-hint-detail {
+  font-size: 0.85em;
+  opacity: 0.6;
+  letter-spacing: .1em;
 }
 
 /* ---------- SUB-SCREEN CHROME ---------- */
@@ -370,7 +413,7 @@ body {
 .folder-sheet-thumb {
   position: absolute;
   inset: 0;
-  background-size: cover;
+  background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
@@ -435,6 +478,126 @@ body {
 .folder-sheet:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Folder Sheet Actions - Botones en cada lámina */
+.folder-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-sheet:hover .folder-sheet-actions,
+.folder-sheet:focus-visible .folder-sheet-actions,
+.folder-sheet.extracted .folder-sheet-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.folder-sheet-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: clamp(11px, 1.2vw, 12px);
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-decoration: none;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 6px;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.14s, box-shadow 0.18s;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+}
+
+.folder-sheet-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.folder-sheet-btn:hover::before {
+  transform: scaleX(1);
+}
+
+.folder-sheet-btn span {
+  position: relative;
+  z-index: 1;
+}
+
+.folder-sheet-btn.primary {
+  background: var(--red);
+  border: 1px solid var(--red);
+  color: var(--ivory);
+  box-shadow: 0 2px 12px rgba(181, 18, 27, 0.35);
+}
+
+.folder-sheet-btn.primary::before {
+  background: var(--red-bright);
+}
+
+.folder-sheet-btn.primary:hover {
+  color: var(--ivory);
+  box-shadow: 0 4px 20px rgba(181, 18, 27, 0.45);
+  transform: translateY(-1px);
+}
+
+.folder-sheet-btn.secondary {
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--ivory);
+}
+
+.folder-sheet-btn.secondary::before {
+  background: rgba(181, 18, 27, 0.12);
+}
+
+.folder-sheet-btn.secondary:hover {
+  border-color: var(--red);
+  color: var(--ivory);
+  background: rgba(181, 18, 27, 0.08);
+  transform: translateY(-1px);
+}
+
+.folder-sheet-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Responsive adjustments for folder sheet actions */
+@media (max-width: 700px) {
+  .folder-sheet-actions {
+    opacity: 1;
+    transform: translateY(0);
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .folder-sheet-btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 100px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .folder-sheet-btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    padding: 10px 12px;
+  }
 }
 
 /* Sheet extracted state - cuando sale de la carpeta */
@@ -537,7 +700,7 @@ body {
   bottom: 0;
   width: 420px;
   max-width: 100vw;
-  z-index: 40;
+  z-index: 60;
   display: flex;
   flex-direction: column;
   opacity: 0;
@@ -1560,6 +1723,7 @@ body {
     border-top: 1px solid var(--border);
     border-radius: 16px 16px 0 0;
     max-height: 70vh;
+    overflow: auto;
   }
   .sheet-detail-body {
     padding: 16px 20px 20px;
@@ -1680,10 +1844,11 @@ body {
 .about-portrait {
   position: relative;
   width: 100%;
-  max-width: 380px;
-  aspect-ratio: 3/4;
+  max-width: 250px;
+  aspect-ratio: 1/1;
   background: var(--base);
   border: 1px solid var(--border);
+  border-radius: 50%;
   overflow: hidden;
   padding: 4px; /* breathing room between image and border */
 }
@@ -1695,6 +1860,7 @@ body {
   filter: contrast(1.15) grayscale(0.15);
   transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid var(--border-dim); /* subtle inner edge */
+  border-radius: 50%;
 }
 
 .about-portrait:hover img {
@@ -1702,15 +1868,7 @@ body {
 }
 
 .portrait-caption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: clamp(16px, 3vw, 24px);
-  background: linear-gradient(180deg, transparent 0%, rgba(11,11,11,0.95) 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: none;
 }
 
 .caption-code {

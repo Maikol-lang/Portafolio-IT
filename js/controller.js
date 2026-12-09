@@ -391,7 +391,7 @@ const Controller = {
       });
     }
 
-    // Next section arrow
+    // Next section arrow (bottom right)
     const nextSection = View.els.nextSection || document.getElementById("next-section");
     if (nextSection) {
       nextSection.addEventListener("click", () => {
@@ -399,6 +399,22 @@ const Controller = {
         this.nextSection();
       });
     }
+
+    // Prev section arrow (top right)
+    const prevSection = document.getElementById("prev-section");
+    if (prevSection) {
+      prevSection.addEventListener("click", () => {
+        this.play();
+        this.prevSection();
+      });
+    }
+  },
+
+  prevSection() {
+    const order = ["home", "projects", "about", "contact"];
+    const currentIdx = order.indexOf(Model.state.screen);
+    const prev = order[(currentIdx - 1 + order.length) % order.length];
+    this.goTo(prev);
   },
 
   nextSection() {
@@ -435,14 +451,32 @@ const Controller = {
 
       // Full project detail panel open (from sheet detail or direct)
       if (this.expDetailOpen) {
+        const panel = View.els.projectDetailPanel;
+        const focusable = panel?.querySelectorAll('.detail-btn, button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const actionBtns = panel?.querySelectorAll('.detail-btn');
+
         if (e.key === "Escape") {
           this.closeExpedienteDetail();
           e.preventDefault();
+        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          // Navigate between action buttons (Ver Web / GitHub)
+          if (actionBtns && actionBtns.length > 0) {
+            const currentIdx = Array.from(actionBtns).findIndex(btn => btn === document.activeElement);
+            if (currentIdx !== -1) {
+              const nextIdx = e.key === "ArrowRight"
+                ? (currentIdx + 1) % actionBtns.length
+                : (currentIdx - 1 + actionBtns.length) % actionBtns.length;
+              actionBtns[nextIdx].focus({ preventScroll: true });
+              this.play();
+              e.preventDefault();
+            } else if (actionBtns[0]) {
+              actionBtns[0].focus({ preventScroll: true });
+              e.preventDefault();
+            }
+          }
         } else if (e.key === "Tab") {
           // Focus trap within detail panel
-          const panel = View.els.projectDetailPanel;
-          if (panel) {
-            const focusable = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if (focusable && focusable.length) {
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
             if (e.shiftKey && document.activeElement === first) {
@@ -459,14 +493,32 @@ const Controller = {
 
       // Sheet detail panel open (lateral panel)
       if (this.sheetDetailOpen) {
+        const panel = View.els.sheetDetailPanel;
+        const focusable = panel?.querySelectorAll('.sheet-detail-btn, button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const actionBtns = panel?.querySelectorAll('.sheet-detail-btn');
+
         if (e.key === "Escape") {
           this.closeSheetDetail();
           e.preventDefault();
+        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          // Navigate between action buttons (Ver Web / GitHub)
+          if (actionBtns && actionBtns.length > 0) {
+            const currentIdx = Array.from(actionBtns).findIndex(btn => btn === document.activeElement);
+            if (currentIdx !== -1) {
+              const nextIdx = e.key === "ArrowRight"
+                ? (currentIdx + 1) % actionBtns.length
+                : (currentIdx - 1 + actionBtns.length) % actionBtns.length;
+              actionBtns[nextIdx].focus({ preventScroll: true });
+              this.play();
+              e.preventDefault();
+            } else if (actionBtns[0]) {
+              actionBtns[0].focus({ preventScroll: true });
+              e.preventDefault();
+            }
+          }
         } else if (e.key === "Tab") {
           // Focus trap within sheet detail panel
-          const panel = View.els.sheetDetailPanel;
-          if (panel) {
-            const focusable = panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if (focusable && focusable.length) {
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
             if (e.shiftKey && document.activeElement === first) {
@@ -484,20 +536,10 @@ const Controller = {
       // Projects screen (folder sheets) - keyboard navigation
       if (Model.state.screen === "projects" && !this.expDetailOpen && !this.sheetDetailOpen) {
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          this.navigateExpediente(1);
+          this.nextSection();
           e.preventDefault();
         } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          this.navigateExpediente(-1);
-          e.preventDefault();
-        } else if (e.key === "Home") {
-          const folderBody = View.els.folderBody || document.getElementById("folder-body");
-          const first = folderBody?.querySelector('.folder-sheet[data-index="1"]');
-          if (first) first.focus({ preventScroll: true });
-          e.preventDefault();
-        } else if (e.key === "End") {
-          const folderBody = View.els.folderBody || document.getElementById("folder-body");
-          const last = folderBody?.querySelector('.folder-sheet[data-index="6"]');
-          if (last) last.focus({ preventScroll: true });
+          this.prevSection();
           e.preventDefault();
         } else if (e.key === "Enter" || e.key === " ") {
           const focused = document.activeElement;
@@ -524,8 +566,8 @@ const Controller = {
           this.goTo(View.els.topNavItems[View.els.topNavItems.findIndex(btn => btn.classList.contains("active"))].dataset.target);
         }
       } else {
-        // Other sub-screens (about, contact): Left/Right to switch tabs
-        const tabs = ["projects", "about", "contact"];
+        // Other sub-screens (about, contact): Left/Right to switch sections (including home)
+        const tabs = ["home", "projects", "about", "contact"];
         const currentIdx = tabs.indexOf(Model.state.screen);
         if (e.key === "ArrowRight") {
           const next = tabs[(currentIdx + 1) % tabs.length];

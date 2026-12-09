@@ -132,6 +132,18 @@ const View = {
     }
 
     folderBody.innerHTML = projects.map((p, i) => {
+      const demoBtn = p.demoUrl ? `
+        <a class="folder-sheet-btn primary" href="${p.demoUrl}" target="_blank" rel="noopener" aria-label="Ver página de ${p.name}">
+          <span>Ver Web</span>
+        </a>
+      ` : '';
+
+      const githubBtn = `
+        <a class="folder-sheet-btn secondary" href="${p.url}" target="_blank" rel="noopener" aria-label="Ver repositorio de ${p.name} en GitHub">
+          <span>GitHub</span>
+        </a>
+      `;
+
       return `
         <article class="folder-sheet" data-code="${p.code}" data-index="${p.index}"
                  style="--sheet-index: ${i + 1};"
@@ -140,6 +152,10 @@ const View = {
           <div class="folder-sheet-overlay" aria-hidden="true"></div>
           <div class="folder-sheet-content">
             <h3 class="folder-sheet-name">${p.name}</h3>
+            <div class="folder-sheet-actions">
+              ${demoBtn}
+              ${githubBtn}
+            </div>
           </div>
         </article>
       `;
@@ -371,12 +387,14 @@ const View = {
     const panel = this.els.sheetDetailPanel || document.getElementById("sheet-detail-panel");
     if (!panel) return;
 
-    // Mark sheet as extracted
-    if (sheetElement) {
+    const isMobile = window.innerWidth <= 700;
+
+    // Mark sheet as extracted (desktop only - on mobile we just hide it via CSS)
+    if (sheetElement && !isMobile) {
       sheetElement.classList.add("extracted");
-      // Position the extracted sheet next to folder (desktop) or hide it (mobile handled by CSS)
-      this.positionExtractedSheet(sheetElement);
     }
+    // Position the extracted sheet next to folder (desktop) or hide it (mobile)
+    this.positionExtractedSheet(sheetElement);
 
     // Update folder tab count
     if (this.els.folderCountSelected) {
