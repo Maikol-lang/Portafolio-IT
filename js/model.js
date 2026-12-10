@@ -11,7 +11,8 @@ const Model = {
     projectsLoaded: false,
     skillsLoaded: false,
     githubRepos: [],
-    featuredProjects: []
+    featuredProjects: [],
+    archivoLiveData: {}
   },
 
   // ---- Profile Data ----
@@ -82,30 +83,32 @@ const Model = {
     { name: "Figma / UI Design", level: 85, category: "Design" }
   ],
 
-  // ---- ARCHIVO 027 — 6 Proyectos exactos con porcentajes reales ----
-  archivoProjects: [
+  // ---- ARCHIVO 027 — 6 Proyectos exactos (config estática: orden, código, thumbnails, demoUrl overrides) ----
+  // Los datos vivos (lenguajes, descripción, stars, updated_at) vienen de GitHub API y se mergean en getLiveArchivoProjects()
+  archivoProjectsConfig: [
     {
       index: 1,
       id: "presentacion",
       code: "01",
       name: "Presentación",
-      description: "Página de presentación personal con diseño moderno y responsive. Estructura HTML semántica y estilos CSS avanzados.",
-      languages: [
+      fallbackDescription: "Página de presentación personal con diseño moderno y responsive. Estructura HTML semántica y estilos CSS avanzados.",
+      fallbackLanguages: [
         { name: "CSS", percent: 59.8 },
         { name: "HTML", percent: 40.2 }
       ],
       thumbnail: "assets/images/projects/presentacion.png",
       preview: "assets/images/projects/presentacion.png",
       demoUrl: "https://maikol-lang.github.io/presentacion/",
-      url: "https://github.com/Maikol-lang/presentacion"
+      url: "https://github.com/Maikol-lang/presentacion",
+      repoName: "presentacion"
     },
     {
       index: 2,
       id: "pagina-inventos-inutiles",
       code: "02",
       name: "Página Inventos Inútiles",
-      description: "Sitio web creativo sobre inventos absurdos con diseño único y animaciones. HTML, CSS y JavaScript vanilla.",
-      languages: [
+      fallbackDescription: "Sitio web creativo sobre inventos absurdos con diseño único y animaciones. HTML, CSS y JavaScript vanilla.",
+      fallbackLanguages: [
         { name: "CSS", percent: 44.8 },
         { name: "JavaScript", percent: 35.8 },
         { name: "HTML", percent: 19.4 }
@@ -113,15 +116,16 @@ const Model = {
       thumbnail: "assets/images/projects/pagina-inventos-inutiles.png",
       preview: "assets/images/projects/pagina-inventos-inutiles.png",
       demoUrl: "https://maikol-lang.github.io/Pagina-inventos-inutiles/",
-      url: "https://github.com/Maikol-lang/Pagina-inventos-inutiles"
+      url: "https://github.com/Maikol-lang/Pagina-inventos-inutiles",
+      repoName: "Pagina-inventos-inutiles"
     },
     {
       index: 3,
       id: "calculadora",
       code: "03",
       name: "Calculadora",
-      description: "Calculadora funcional con interfaz limpia y operaciones básicas. JavaScript vanilla con manejo de eventos.",
-      languages: [
+      fallbackDescription: "Calculadora funcional con interfaz limpia y operaciones básicas. JavaScript vanilla con manejo de eventos.",
+      fallbackLanguages: [
         { name: "JavaScript", percent: 46.0 },
         { name: "CSS", percent: 41.8 },
         { name: "HTML", percent: 12.2 }
@@ -129,15 +133,16 @@ const Model = {
       thumbnail: "assets/images/projects/calculadora.png",
       preview: "assets/images/projects/calculadora.png",
       demoUrl: "https://maikol-lang.github.io/Calculadora/",
-      url: "https://github.com/Maikol-lang/Calculadora"
+      url: "https://github.com/Maikol-lang/Calculadora",
+      repoName: "Calculadora"
     },
     {
       index: 4,
       id: "formulario",
       code: "04",
       name: "Formulario",
-      description: "Formulario de contacto con validación en tiempo real y envío de datos. HTML5, CSS3 y JavaScript moderno.",
-      languages: [
+      fallbackDescription: "Formulario de contacto con validación en tiempo real y envío de datos. HTML5, CSS3 y JavaScript moderno.",
+      fallbackLanguages: [
         { name: "HTML", percent: 41.6 },
         { name: "CSS", percent: 30.1 },
         { name: "JavaScript", percent: 28.3 }
@@ -145,15 +150,16 @@ const Model = {
       thumbnail: "assets/images/projects/formulario.png",
       preview: "assets/images/projects/formulario.png",
       demoUrl: "https://maikol-lang.github.io/Formulario/",
-      url: "https://github.com/Maikol-lang/Formulario"
+      url: "https://github.com/Maikol-lang/Formulario",
+      repoName: "Formulario"
     },
     {
       index: 5,
       id: "calculadora-avanzada",
       code: "05",
       name: "Calculadora Avanzada",
-      description: "Calculadora con funciones científicas avanzadas, historial de operaciones y diseño responsive.",
-      languages: [
+      fallbackDescription: "Calculadora con funciones científicas avanzadas, historial de operaciones y diseño responsive.",
+      fallbackLanguages: [
         { name: "JavaScript", percent: 63.3 },
         { name: "HTML", percent: 22.9 },
         { name: "CSS", percent: 13.8 }
@@ -161,15 +167,16 @@ const Model = {
       thumbnail: "assets/images/projects/calculadora-avanzada.png",
       preview: "assets/images/projects/calculadora-avanzada.png",
       demoUrl: "https://maikol-lang.github.io/Calculadora-Avanzada/",
-      url: "https://github.com/Maikol-lang/Calculadora-Avanzada"
+      url: "https://github.com/Maikol-lang/Calculadora-Avanzada",
+      repoName: "Calculadora-Avanzada"
     },
     {
       index: 6,
       id: "ecoruta",
       code: "06",
       name: "EcoRuta",
-      description: "Aplicación web para cálculo de rutas ecológicas y optimización de viajes. React, Node.js y APIs de mapas.",
-      languages: [
+      fallbackDescription: "Aplicación web para cálculo de rutas ecológicas y optimización de viajes. React, Node.js y APIs de mapas.",
+      fallbackLanguages: [
         { name: "JavaScript", percent: 96.0 },
         { name: "CSS", percent: 3.8 },
         { name: "HTML", percent: 0.2 }
@@ -177,9 +184,15 @@ const Model = {
       thumbnail: "assets/images/projects/ecoruta.png",
       preview: "assets/images/projects/ecoruta.png",
       demoUrl: "https://ecoruta-girardot.vercel.app/",
-      url: "https://github.com/Maikol-lang/ecoruta"
+      url: "https://github.com/Maikol-lang/ecoruta",
+      repoName: "ecoruta"
     }
   ],
+
+  // Legacy alias for backward compatibility (getArchivoProjects will return live data when available)
+  get archivoProjects() {
+    return this.getLiveArchivoProjects();
+  },
 
   // ---- Featured Projects (legacy compatibility) ----
   featuredProjectsData: [
@@ -269,8 +282,11 @@ const Model = {
 
   async loadAllData() {
     try {
-      // Load GitHub repos in background
-      await this.loadGitHubRepos();
+      // Load GitHub repos + archivo live data in parallel
+      await Promise.all([
+        this.loadGitHubRepos(),
+        this.loadArchivoLiveData()
+      ]);
       this.state.projectsLoaded = true;
       return true;
     } catch (err) {
@@ -476,6 +492,112 @@ const Model = {
     };
     // Only return path if PNG exists (we'll check via onerror fallback)
     return map[repoName] ? `assets/images/projects/${map[repoName]}` : null;
+  },
+
+  // ---- Live Data for ARCHIVO 027 ----
+  // Fetch language breakdown from GitHub API for a single repo
+  async fetchRepoLanguages(repoName) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/Maikol-lang/${repoName}/languages`);
+      if (!res.ok) return null;
+      const languages = await res.json(); // { "JavaScript": 12345, "HTML": 5678 }
+      const totalBytes = Object.values(languages).reduce((a, b) => a + b, 0);
+      if (totalBytes === 0) return null;
+      return Object.entries(languages).map(([name, bytes]) => ({
+        name,
+        percent: Math.round((bytes / totalBytes) * 1000) / 10 // 1 decimal
+      })).sort((a, b) => b.percent - a.percent);
+    } catch {
+      return null;
+    }
+  },
+
+  // Fetch live data for all 6 ARCHIVO projects (languages + repo metadata)
+  async loadArchivoLiveData() {
+    const cached = this.getCachedArchivoLiveData();
+    if (cached) {
+      this.state.archivoLiveData = cached;
+      return cached;
+    }
+
+    const liveData = {};
+    for (const config of this.archivoProjectsConfig) {
+      const repoName = config.repoName;
+      try {
+        // Fetch repo metadata + languages in parallel
+        const [repoRes, languages] = await Promise.all([
+          fetch(`https://api.github.com/repos/Maikol-lang/${repoName}`),
+          this.fetchRepoLanguages(repoName)
+        ]);
+
+        let repoData = null;
+        if (repoRes.ok) {
+          repoData = await repoRes.json();
+        }
+
+        liveData[config.id] = {
+          languages: languages || config.fallbackLanguages,
+          description: repoData?.description || config.fallbackDescription,
+          stars: repoData?.stargazers_count || 0,
+          updatedAt: repoData?.updated_at || null,
+          primaryLanguage: repoData?.language || null
+        };
+      } catch {
+        // Fallback to static config on any error
+        liveData[config.id] = {
+          languages: config.fallbackLanguages,
+          description: config.fallbackDescription,
+          stars: 0,
+          updatedAt: null,
+          primaryLanguage: null
+        };
+      }
+    }
+
+    this.state.archivoLiveData = liveData;
+    this.setCachedArchivoLiveData(liveData);
+    return liveData;
+  },
+
+  getCachedArchivoLiveData() {
+    try {
+      const cached = localStorage.getItem("maikol-archivo-live-v1");
+      if (!cached) return null;
+      const { data, timestamp } = JSON.parse(cached);
+      if (Date.now() - timestamp > this.CACHE_DURATION) return null;
+      return data;
+    } catch {
+      return null;
+    }
+  },
+
+  setCachedArchivoLiveData(data) {
+    try {
+      localStorage.setItem("maikol-archivo-live-v1", JSON.stringify({ data, timestamp: Date.now() }));
+    } catch {}
+  },
+
+  // Merge static config with live GitHub data
+  getLiveArchivoProjects() {
+    const liveData = this.state.archivoLiveData || {};
+    return this.archivoProjectsConfig.map(config => {
+      const live = liveData[config.id] || {};
+      return {
+        index: config.index,
+        id: config.id,
+        code: config.code,
+        name: config.name,
+        description: live.description || config.fallbackDescription,
+        languages: live.languages || config.fallbackLanguages,
+        thumbnail: config.thumbnail,
+        preview: config.preview,
+        demoUrl: config.demoUrl,
+        url: config.url,
+        stars: live.stars || 0,
+        updatedAt: live.updatedAt,
+        primaryLanguage: live.primaryLanguage
+      };
+    });
   },
 
   // ---- Query Helpers ----

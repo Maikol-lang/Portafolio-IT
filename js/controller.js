@@ -43,6 +43,16 @@ const Controller = {
     this.renderSkills();
   },
 
+  // Ensure archivo live data is loaded and re-render if on projects screen
+  async ensureArchivoLiveData() {
+    if (Object.keys(Model.state.archivoLiveData).length === 0) {
+      await Model.loadArchivoLiveData();
+    }
+    if (Model.state.screen === "projects") {
+      this.renderProjects();
+    }
+  },
+
   /* ---------- Navigation ---------- */
   goTo(screen) {
     if (this.transitioning || screen === Model.state.screen) return;
@@ -63,7 +73,11 @@ const Controller = {
           View.showScreen(screen);
           View.setNavSelection(screen);
           // Load screen-specific data
-          if (screen === "projects") this.renderProjects();
+          if (screen === "projects") {
+            this.renderProjects();
+            // Ensure live data is loaded (will re-render with real data when ready)
+            this.ensureArchivoLiveData();
+          }
           if (screen === "skills") this.renderSkills();
         } catch (e) {
           console.error("goTo swap error:", e);
@@ -458,12 +472,13 @@ const Controller = {
         if (e.key === "Escape") {
           this.closeExpedienteDetail();
           e.preventDefault();
-        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          // Navigate between action buttons (Ver Web / GitHub)
+        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+          // Navigate between action buttons (Ver Web / GitHub / Ver Detalle Completo)
           if (actionBtns && actionBtns.length > 0) {
             const currentIdx = Array.from(actionBtns).findIndex(btn => btn === document.activeElement);
+            const isNext = e.key === "ArrowRight" || e.key === "ArrowDown";
             if (currentIdx !== -1) {
-              const nextIdx = e.key === "ArrowRight"
+              const nextIdx = isNext
                 ? (currentIdx + 1) % actionBtns.length
                 : (currentIdx - 1 + actionBtns.length) % actionBtns.length;
               actionBtns[nextIdx].focus({ preventScroll: true });
@@ -500,12 +515,13 @@ const Controller = {
         if (e.key === "Escape") {
           this.closeSheetDetail();
           e.preventDefault();
-        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          // Navigate between action buttons (Ver Web / GitHub)
+        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+          // Navigate between action buttons (Ver Web / GitHub / Ver Detalle Completo)
           if (actionBtns && actionBtns.length > 0) {
             const currentIdx = Array.from(actionBtns).findIndex(btn => btn === document.activeElement);
+            const isNext = e.key === "ArrowRight" || e.key === "ArrowDown";
             if (currentIdx !== -1) {
-              const nextIdx = e.key === "ArrowRight"
+              const nextIdx = isNext
                 ? (currentIdx + 1) % actionBtns.length
                 : (currentIdx - 1 + actionBtns.length) % actionBtns.length;
               actionBtns[nextIdx].focus({ preventScroll: true });
@@ -535,6 +551,56 @@ const Controller = {
 
       // Projects screen (folder sheets) - keyboard navigation
       if (Model.state.screen === "projects" && !this.expDetailOpen && !this.sheetDetailOpen) {
+        const folderBody = View.els.folderBody || document.getElementById("folder-body");
+        const sheets = folderBody?.querySelectorAll(".folder-sheet");
+        const focused = document.activeElement;
+        const isSheetFocused = focused?.classList?.contains("folder-sheet");
+        const currentIndex = isSheetFocused ? parseInt(focused.dataset.index) - 1 : -1;
+
+        // Shift + Arrows: spatial navigation in grid (2 rows × 3 cols: [1,2,3] / [4,5,6])
+        if (e.shiftKey && (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
+          if (sheets && sheets.length > 0) {
+            const cols = 3; // 3-column grid: row 0 = indices 0,1,2 | row 1 = indices 3,4,5
+            const row = Math.floor(currentIndex / cols);
+            const col = currentIndex % cols;
+            let nextIndex = currentIndex;
+
+            if (e.key === "ArrowRight") {
+              // Move right within same row, wrap to first col
+              nextIndex = row * cols + ((col + 1) % cols);
+            } else if (e.key === "ArrowLeft") {
+              // Move left within same row, wrap to last col
+              nextIndex = row * cols + ((col - 1 + cols) % cols);
+            } else if (e.key === "ArrowDown") {
+              // Move down to next row, same column
+              const nextRow = row + 1;
+              if (nextRow < 2) { // only 2 rows (0 and 1)
+                nextIndex = nextRow * cols + col;
+              } else {
+                // Wrap to first row, same column
+                nextIndex = col;
+              }
+            } else if (e.key === "ArrowUp") {
+              // Move up to previous row, same column
+              const prevRow = row - 1;
+              if (prevRow >= 0) {
+                nextIndex = prevRow * cols + col;
+              } else {
+                // Wrap to last row (row 1), same column
+                nextIndex = 1 * cols + col; // row 1 = index 3,4,5
+              }
+            }
+
+            if (nextIndex !== currentIndex && nextIndex >= 0 && nextIndex < sheets.length) {
+              sheets[nextIndex].focus({ preventScroll: true });
+              this.debouncedPlaySelect();
+            }
+            e.preventDefault();
+          }
+          return;
+        }
+
+        // ArrowRight/Down (no shift): next section
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           this.nextSection();
           e.preventDefault();
@@ -542,8 +608,7 @@ const Controller = {
           this.prevSection();
           e.preventDefault();
         } else if (e.key === "Enter" || e.key === " ") {
-          const focused = document.activeElement;
-          if (focused?.classList?.contains("folder-sheet")) {
+          if (isSheetFocused) {
             const index = parseInt(focused.dataset.index);
             if (!isNaN(index)) this.openSheetDetail(index, focused);
             e.preventDefault();
@@ -566,9 +631,13 @@ const Controller = {
           this.goTo(View.els.topNavItems[View.els.topNavItems.findIndex(btn => btn.classList.contains("active"))].dataset.target);
         }
       } else {
-        // Other sub-screens (about, contact): Left/Right to switch sections (including home)
+        // Other sub-screens (about, contact): Left/Right = sections, Up/Down = scroll
         const tabs = ["home", "projects", "about", "contact"];
         const currentIdx = tabs.indexOf(Model.state.screen);
+        const screenEl = View.els.screens[Model.state.screen];
+        // The .screen element itself has overflow-y: auto (line 131 in CSS)
+        const scrollContainer = screenEl;
+
         if (e.key === "ArrowRight") {
           const next = tabs[(currentIdx + 1) % tabs.length];
           this.goTo(next);
@@ -577,6 +646,16 @@ const Controller = {
           const prev = tabs[(currentIdx - 1 + tabs.length) % tabs.length];
           this.goTo(prev);
           e.preventDefault();
+        } else if (e.key === "ArrowDown") {
+          if (scrollContainer) {
+            scrollContainer.scrollBy({ top: 80, behavior: "smooth" });
+            e.preventDefault();
+          }
+        } else if (e.key === "ArrowUp") {
+          if (scrollContainer) {
+            scrollContainer.scrollBy({ top: -80, behavior: "smooth" });
+            e.preventDefault();
+          }
         } else if (e.key === "Escape") {
           this.goTo("home");
         }
